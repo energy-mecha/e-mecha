@@ -1952,7 +1952,7 @@ window.LAB_DATA = {
   },
   {
    "title": "초광역 성장엔진 인재양성",
-   "agency": "",
+   "agency": "한국연구재단, 교육부",
    "type": "",
    "role": "공동연구자",
    "start": "2026.09",

@@ -396,6 +396,7 @@ window.LAB = {
     "중소기업기술정보진흥원": "TIPA",
     "한국산업기술진흥원": "KIAT",
     "한국연구재단": "NRF",
+    "한국연구재단, 교육부": "NRF, Ministry of Education",
     "전남테크노파크": "Jeonnam Technopark",
     "한국전력공사": "KEPCO",
     "교육부": "Ministry of Education",
