@@ -177,6 +177,10 @@ window.LAB = {
   extracurricular: [
     { year: "2026",
       title: { ko: "Lab-Volt를 활용한 동기발전기 및 유도전동기 실습(지원 : 초광역 성장엔진 인재육성사업)", en: "Hands-on Training on Synchronous Generators and Induction Motors with Lab-Volt (Supported by the Mega-Regional Growth Engine Talent Development Project)" },
+      people: [
+        { ko: "강사 : (주)에스알이엔지 이용식 연구소장 / 새한테크놀로지(주) 정창호 부장", en: "Instructors: Yong-Sik Lee, Director of R&D Center, SRENG Co., Ltd. / Chang-Ho Jeong, General Manager, Saehan Technology Co., Ltd." },
+        { ko: "주관 : 김대경 교수", en: "Organizer: Prof. Dae-kyong Kim" },
+      ],
       items: [
         { ko: "1차", en: "Session 1", date: { ko: "2026.12.04(금) 11:00 ~ 15:00", en: "Fri, Dec 4, 2026, 11:00–15:00" } },
         { ko: "2차", en: "Session 2", date: { ko: "2026.12.11(금) 11:00 ~ 15:00", en: "Fri, Dec 11, 2026, 11:00–15:00" } },
