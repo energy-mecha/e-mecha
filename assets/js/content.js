@@ -176,6 +176,12 @@ window.LAB = {
      (동영상·그림은 각 폴더의 media/ 에 따로 있어야 GitHub 100MB 제한을 넘지 않습니다) */
   extracurricular: [
     { year: "2026",
+      title: { ko: "Lab-Volt를 활용한 동기발전기 및 유도전동기 실습(지원 : 초광역 성장엔진 인재육성사업)", en: "Hands-on Training on Synchronous Generators and Induction Motors with Lab-Volt (Supported by the Mega-Regional Growth Engine Talent Development Project)" },
+      items: [
+        { ko: "1차", en: "Session 1", date: { ko: "2026.12.04(금) 11:00 ~ 15:00", en: "Fri, Dec 4, 2026, 11:00–15:00" } },
+        { ko: "2차", en: "Session 2", date: { ko: "2026.12.11(금) 11:00 ~ 15:00", en: "Fri, Dec 11, 2026, 11:00–15:00" } },
+      ] },
+    { year: "2026",
       title: { ko: "자기장 해석 프로그램을 이용한 에너지변환기기 교육 (지원:앵커사업)", en: "Energy Conversion Machines Training with Magnetic Field Analysis Software (Supported by the ANCHOR Project)" },
       people: [
         { ko: "강사 : 순천제일대학교 박용운 교수", en: "Instructor: Prof. Young-Un Park, Suncheon Jeil College" },
