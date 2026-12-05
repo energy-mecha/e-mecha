@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.53 | 2026-12-06 | 교수 사진 좌우 교체 — 왼쪽 사이드바는 새 사진, Principal Investigator 카드는 이전 사진 |
 | v1.52 | 2026-12-06 | 왼쪽 사이드바 교수 사진은 이전 사진으로 복원(prof-kim-side.jpg), Principal Investigator 카드는 새 사진 유지 |
 | v1.51 | 2026-12-06 | Members 김대경 교수 사진 교체(prof-kim.jpg, 600×762) |
 | v1.50 | 2026-12-05 | 「초광역 성장엔진 인재양성」 지원기관 추가 — 한국연구재단, 교육부 (영문 NRF, Ministry of Education) |
