@@ -261,6 +261,9 @@ window.LAB = {
 
   /* ---------------- 수상 ---------------- */
   awardsPI: [
+    { y: "2026", t: { ko: "한국전자통신학회 2026 가을철종합학술대회 우수논문상 (경부하 손실 저감을 위한 Full Bridge 컨버터 제어 기법)", en: "Outstanding Paper Award, KIECS 2026 Fall Conference (Control Method of a Full-Bridge Converter for Light-Load Loss Reduction)" } },
+    { y: "2026", t: { ko: "대한전기학회 전기기기 및 에너지변환시스템부문회 2026 추계학술대회 우수논문상 (SiC MOSFET의 동작 특성을 고려한 DAB 컨버터의 데드타임 설계)", en: "Outstanding Paper Award, KIEE Electrical Machinery and Energy Conversion Systems Society 2026 Autumn Conference (Dead-Time Design of a DAB Converter Considering SiC MOSFET Operating Characteristics)" } },
+    { y: "2026", t: { ko: "한국전자통신학회 2026 봄철종합학술대회 우수논문상 (저일사량 조건에서 태양광 모듈 직·병렬 조합에 따른 P2H 시스템의 지역별 발전량 비교)", en: "Outstanding Paper Award, KIECS 2026 Spring Conference (Regional Generation Comparison of P2H Systems by Series-Parallel PV Module Combination under Low Irradiance)" } },
     { y: "2025", t: { ko: "국립순천대학교 총장 표창장, 기술이전 우수자", en: "Presidential Commendation, Sunchon National University — Excellence in Technology Transfer" } },
     { y: "2024", t: { ko: "중소벤처기업부 장관 표창장, 산학협력 부문", en: "Minister's Commendation, Ministry of SMEs and Startups — Industry-Academia Cooperation" } },
     { y: "2024", t: { ko: "국립순천대학교 총장 표창장, 산학협력 우수자", en: "Presidential Commendation, Sunchon National University — Excellence in Industry-Academia Cooperation" } },
@@ -272,6 +275,8 @@ window.LAB = {
     { y: "2003", t: { ko: "삼성전자 회로제어전문가과정 우수과제상", en: "Samsung Electronics Circuit Control Expert Program — Best Project Award" } },
   ],
   awardsStudents: [
+    { y: "2026", t: { ko: "한국조명전기설비학회 2026 추계학술대회 조명·전기설비 캡스톤디자인 경진대회 우수상", en: "Excellence Award, Lighting & Electrical Installation Capstone Design Competition, KIIEE 2026 Autumn Conference" } },
+    { y: "2026", t: { ko: "대한전기학회 제17회 스마트에너지 챌린지 장려상", en: "Honorable Mention, 17th KIEE Smart Energy Challenge" } },
     { y: "2025", t: { ko: "한국조명전기설비학회 캡스톤디자인 경진대회 최우수상", en: "Grand Prize, Capstone Design Competition, Korean Institute of Illuminating and Electrical Installation Engineers" } },
     { y: "2022–2024", t: { ko: "국립순천대학교 캡스톤디자인 경진대회 대상 (3년 연속)", en: "Grand Prize, Sunchon National University Capstone Design Competition (3 consecutive years)" } },
     { y: "2024", t: { ko: "공학교육혁신센터 교내 캡스톤디자인 경진대회 대상", en: "Grand Prize, Campus Capstone Design Competition, Engineering Education Innovation Center" } },
