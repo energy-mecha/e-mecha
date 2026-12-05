@@ -1,6 +1,6 @@
 /* 자동 생성 파일 — 직접 수정하지 말고 tools/build_data.py 를 실행하세요. */
 window.LAB_DATA = {
- "updated": "2026.11.27",
+ "updated": "2026.12.05",
  "journals": [
   {
    "date": "2026.02",
@@ -1948,6 +1948,15 @@ window.LAB_DATA = {
    "role": "공동연구자",
    "start": "2025.05",
    "end": "2030.12",
+   "ongoing": true
+  },
+  {
+   "title": "초광역 성장엔진 인재양성",
+   "agency": "",
+   "type": "",
+   "role": "공동연구자",
+   "start": "2026.09",
+   "end": "2030.02",
    "ongoing": true
   },
   {

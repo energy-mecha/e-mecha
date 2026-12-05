@@ -352,6 +352,7 @@ window.LAB = {
      영어 화면에서 보여줄 이름을 "한국어 이름": "English name" 으로 추가하세요. 없으면 한국어 그대로 표시됩니다. */
   projectsEn: {
     "AI중심대학": "AI-Centered University Program",
+    "초광역 성장엔진 인재양성": "Mega-Regional Growth Engine Talent Development Program",
     "글로벌 협력을 통한 이차전지 및 에너지 전력변환 연구 기반 구축": "Building a Research Base for Secondary Batteries and Energy Power Conversion through Global Cooperation",
     "드론향 배터리 스왑 스테이션(BSS)의 배터리 충전제어 기술개발": "Battery Charging Control for Drone Battery Swap Stations (BSS)",
     "스마트팜 단지 내 e-DAS 송전선로 모니터링 시스템 기술개발": "e-DAS Power Line Monitoring System for Smart Farm Complexes",
