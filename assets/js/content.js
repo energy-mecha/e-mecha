@@ -45,6 +45,7 @@ window.LAB = {
     nameEn: "Dae-kyong Kim, Ph.D.",
     title: { ko: "국립순천대학교 전기공학과 교수 · Senior Member of the IEEE", en: "Professor, Dept. of Electrical Engineering, Sunchon National University · Senior Member of the IEEE" },
     photo: "assets/img/prof-kim.jpg",
+    avatar: "assets/img/prof-kim-side.jpg", // 왼쪽 사이드바 사진
     interests: [
       { ko: "Energy Grid용 DC-DC 컨버터(DAB) 설계 및 고장진단/예측 기술", en: "Design, fault diagnosis and prognosis of DC-DC converters (DAB) for energy grids" },
       { ko: "Solar PV 단선 위치 검출 기술", en: "Disconnection fault localization for solar PV" },

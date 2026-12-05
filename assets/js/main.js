@@ -114,7 +114,7 @@ function mergeEdu(list) {
   sidebar.className = "sidebar";
   sidebar.setAttribute("aria-label", "Principal investigator");
   sidebar.innerHTML = `
-    <img class="author__avatar" src="${esc(pi.photo)}" alt="Prof. ${esc(nameEnShort)}">
+    <img class="author__avatar" src="${esc(pi.avatar || pi.photo)}" alt="Prof. ${esc(nameEnShort)}">
     <h3 class="author__name">${bi(`${esc(pi.name)} 교수<small>${esc(pi.nameEn)}</small>`, `Prof. ${esc(nameEnShort)}<small>${esc(pi.name)}</small>`)}</h3>
     <p class="author__bio">Professor @ ${esc(L.university)}<br>${bi(esc(L.nameKo), esc(L.name))}</p>
     <ul class="author__urls">
