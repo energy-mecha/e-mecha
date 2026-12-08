@@ -177,6 +177,21 @@ window.LAB = {
      (동영상·그림은 각 폴더의 media/ 에 따로 있어야 GitHub 100MB 제한을 넘지 않습니다) */
   extracurricular: [
     { year: "2026",
+      title: { ko: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (스마트에너지연구소 비교과 단기특화 교육과정, 지원 : 대학연구소 기반 구축 지원사업)", en: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (Smart Energy Research Institute short-term extracurricular course, supported by the University Research Institute Infrastructure Support Program)" },
+      people: [
+        { ko: "강사 : Professor Woongkul Lee (Elmore Family School of Electrical and Computer Engineering, Purdue University, USA)", en: "Instructor: Prof. Woongkul Lee, Elmore Family School of Electrical and Computer Engineering, Purdue University, USA" },
+        { ko: "주관 : 김대경 교수", en: "Organizer: Prof. Dae-kyong Kim" },
+        { ko: "장소 : 국립순천대학교 공과대학 1호관 137호 전기공학과 실습실 · 대상 : 전기공학과 학사 · 석사 · 박사과정", en: "Venue: Room 137, Engineering Building 1, Sunchon National University · For B.S., M.S. and Ph.D. students in Electrical Engineering" },
+      ],
+      items: [
+        { ko: "1일차 — 데이터센터 · 랙 단위 전력변환", en: "Day 1 — Facility- and Rack-Level Power Conversion",
+          date: { ko: "2026.12.15(화) 14:00 ~ 18:00", en: "Tue, Dec 15, 2026, 14:00–18:00" },
+          note: { ko: "AI 데이터센터 전력 구조(Grid to Chip) · 반도체 변압기(SST) · 800 V 직류 배전 · 토템폴 PFC · LLC 공진형 컨버터 설계 및 시뮬레이션", en: "Grid-to-chip power architecture · solid-state transformer (SST) · 800 V DC distribution · totem-pole PFC and LLC converter design and simulation" } },
+        { ko: "2일차 — 중간 버스 · 전압 레귤레이터", en: "Day 2 — Intermediate Bus and Voltage Regulators",
+          date: { ko: "2026.12.16(수) 14:00 ~ 18:00", en: "Wed, Dec 16, 2026, 14:00–18:00" },
+          note: { ko: "48 V 버스 컨버터(DCX · GaN) · 다상 벅 VRM · TLVR · 수직 전력 공급(VPD) · 집적 전압 레귤레이터(IVR) · 연구 동향", en: "48 V bus converters (DCX, GaN) · multiphase buck VRM · TLVR · vertical power delivery (VPD) · integrated voltage regulators (IVR) · research outlook" } },
+      ] },
+    { year: "2026",
       title: { ko: "Lab-Volt를 활용한 동기발전기 및 유도전동기 실습(지원 : 초광역 성장엔진 인재육성사업)", en: "Hands-on Training on Synchronous Generators and Induction Motors with Lab-Volt (Supported by the Mega-Regional Growth Engine Talent Development Project)" },
       people: [
         { ko: "강사 : (주)에스알이엔지 이용식 연구소장 / 새한테크놀로지(주) 정창호 부장", en: "Instructors: Yong-Sik Lee, Director of R&D Center, SRENG Co., Ltd. / Chang-Ho Jeong, General Manager, Saehan Technology Co., Ltd." },
@@ -309,6 +324,7 @@ window.LAB = {
   /* ---------------- 뉴스 ----------------
      type: publication | award | people | grant | patent */
   news: [
+    { date: "2026.12", type: "teaching", link: "teaching.html#extracurricular-programs", text: { ko: "비교과과정 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」 개설 (강사: Purdue University Woongkul Lee 교수) — 12.15(화)·12.16(수) 14:00~18:00, 공과대학 1호관 137호", en: "Extracurricular course \"Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip\" (instructor: Prof. Woongkul Lee, Purdue University) — Tue, Dec 15 & Wed, Dec 16, 14:00–18:00, Room 137, Engineering Building 1" } },
     { date: "2026.12", type: "teaching", link: "teaching.html#extracurricular-programs", text: { ko: "비교과과정 「Lab-Volt를 활용한 동기발전기 및 유도전동기 실습」(지원 : 초광역 성장엔진 인재육성사업) 운영 — 1차 12.04(금)·2차 12.11(금) 11:00~15:00", en: "Extracurricular program \"Hands-on Training on Synchronous Generators and Induction Motors with Lab-Volt\" (supported by the Mega-Regional Growth Engine Talent Development Project) — Fri, Dec 4 & Fri, Dec 11, 11:00–15:00" } },
     { date: "2026.11", type: "teaching", link: "sketchmax.html", text: { ko: "연구실 개발 프로그램 「SketchMax」 소개 페이지 게시 — 손그림 단면 스케치를 AI로 읽어 PMSM · 직류전동기 · 동기기 · 유도전동기 · 변압기 · 축방향 자속 전동기를 2D FEM으로 해석하는 교육 · 설계용 프로그램", en: "New page for SketchMax, developed in our lab — education and design software that reads hand-drawn cross-section sketches with AI and analyzes PMSMs, DC motors, synchronous machines, induction motors, transformers and axial-flux motors by 2D FEM" } },
     { date: "2026.11", type: "teaching", link: "teaching.html#extracurricular-programs", text: { ko: "비교과과정 「자기장 해석 프로그램을 이용한 에너지변환기기 교육」(지원:앵커사업) 운영 (강사: 순천제일대학교 박용운 교수) — 자계 원리 및 특성 해석(11.06·11.13), 회전기기(유도전동기)의 특성 해석(11.20·11.27), 실습 교재 공개", en: "Extracurricular program \"Energy Conversion Machines Training with Magnetic Field Analysis Software\" (supported by the ANCHOR Project; instructor: Prof. Young-Un Park, Suncheon Jeil College) — magnetic field principles (Nov 6 & 13) and induction motor analysis (Nov 20 & 27); workbooks now online" } },

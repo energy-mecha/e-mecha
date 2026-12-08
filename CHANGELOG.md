@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.54 | 2026-12-08 | Teaching 비교과과정에 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」 추가(강사 : Purdue University Woongkul Lee 교수, 주관 : 김대경 교수, 12.15(화)·12.16(수) 14:00~18:00, 공과대학 1호관 137호) · Latest News에 개설 소식 추가 |
 | v1.53 | 2026-12-06 | 교수 사진 좌우 교체 — 왼쪽 사이드바는 새 사진, Principal Investigator 카드는 이전 사진 |
 | v1.52 | 2026-12-06 | 왼쪽 사이드바 교수 사진은 이전 사진으로 복원(prof-kim-side.jpg), Principal Investigator 카드는 새 사진 유지 |
 | v1.51 | 2026-12-06 | Members 김대경 교수 사진 교체(prof-kim.jpg, 600×762) |
