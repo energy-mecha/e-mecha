@@ -178,6 +178,7 @@ window.LAB = {
   extracurricular: [
     { year: "2026",
       title: { ko: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (스마트에너지연구소 비교과 단기특화 교육과정, 지원 : 대학연구소 기반 구축 지원사업)", en: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (Smart Energy Research Institute short-term extracurricular course, supported by the University Research Institute Infrastructure Support Program)" },
+      file: "edu/2026-ai-dc-power/course-plan.pdf",
       people: [
         { ko: "강사 : Professor Woongkul Lee (Elmore Family School of Electrical and Computer Engineering, Purdue University, USA)", en: "Instructor: Prof. Woongkul Lee, Elmore Family School of Electrical and Computer Engineering, Purdue University, USA" },
         { ko: "주관 : 김대경 교수", en: "Organizer: Prof. Dae-kyong Kim" },

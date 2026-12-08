@@ -344,6 +344,7 @@ function mergeEdu(list) {
         ${progs.filter((p) => p.year === y).map((p) => `<div class="ex-prog">
           <h4>${T(p.title)}</h4>
           ${(p.people || []).length ? `<p class="ex-people">${p.people.map((x) => `<span>${T(x)}</span>`).join("")}</p>` : ""}
+          ${p.file ? `<a class="more-link" href="${esc(p.file)}" target="_blank" rel="noopener">${bi("교육계획 보기 (PDF)", "Course plan (PDF)")}</a>` : ""}
           <ol class="ex-list">${(p.items || []).map((it) => `<li>
             <div class="ex-name">${bi(esc(it.ko), esc(it.en))}${it.date ? ` <span class="ex-date">(${T(it.date)})</span>` : ""}</div>
             ${it.note ? `<div class="ex-note">${T(it.note)}</div>` : ""}
