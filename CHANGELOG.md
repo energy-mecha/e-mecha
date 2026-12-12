@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.57 | 2026-12-12 | Publications 「Flagship Technologies」 제목 옆 빨간 「PDF ↗」 표시 삭제(글자가 안 보이고 빨간 상자로만 보이던 문제) — 제목을 누르면 PDF가 열리는 것은 그대로 |
 | v1.56 | 2026-12-12 | Patents 「태양광 단선 검출기 및 이를 이용한 검출 방법」(10-2022-0119403)에 「기술이전 예정 - ㈜더블유피」 배지 추가 — build_data.py의 PLANNED_TRANSFER 목록으로 관리(양도 완료 후 삭제) |
 | v1.55 | 2026-12-08 | 「Energy Boot Camp - AI Data Center Power Delivery」 비교과과정에 교육계획 PDF 링크 추가(edu/2026-ai-dc-power/course-plan.pdf) — 과정 단위 첨부파일(file) 표시 기능 추가 |
 | v1.54 | 2026-12-08 | Teaching 비교과과정에 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」 추가(강사 : Purdue University Woongkul Lee 교수, 주관 : 김대경 교수, 12.15(화)·12.16(수) 14:00~18:00, 공과대학 1호관 137호) · Latest News에 개설 소식 추가 |

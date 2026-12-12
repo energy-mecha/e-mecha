@@ -488,7 +488,6 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .pf-grid { margin-bottom: 8px; }
 .section-title a.pf-title-link { color: inherit; border-bottom: 0; }
 .section-title a.pf-title-link:hover { color: var(--accent-ink); }
-.pf-pdf-ico { font: 700 12px var(--font-head); color: #fff; background: var(--accent); border-radius: 4px; padding: 2px 7px; vertical-align: 4px; margin-left: 4px; }
 .pf-pdf-row { margin: -2px 0 18px; }
 .pf-size { font-weight: 500; font-size: 12px; opacity: .8; margin-left: 4px; }
 .pf-grid .thumb.fig { margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; }
