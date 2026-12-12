@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.61 | 2026-12-12 | Latest News에 IEEE 논문 작성 · 교정용 Claude Code 스킬 「ieee-peec-writer」 GitHub 공개 소식 추가 — GitHub 저장소 링크 |
 | v1.60 | 2026-12-12 | Members 「Principal Investigator」 카드에서 교수 사진과 Tel · Email 삭제 — 카드는 이름 · 이력만 한 칸으로 표시(왼쪽 사이드바 사진 · 연락처는 그대로) |
 | v1.59 | 2026-12-12 | Latest News SketchMax 구두 발표 소식 분류를 Publication → People로 변경 |
 | v1.58 | 2026-12-12 | Latest News에 김대경 교수 「2D FEM Analysis of Electric Machines from Hand-Drawn Sketches (SketchMax)」 구두 발표 소식 추가 — 공업기술연구소 연구성과 발표대회(12.10)·광주·전남지역 전기 관련 학회 추계학술대회(12.11), SketchMax 페이지 링크 |
