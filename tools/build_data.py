@@ -159,6 +159,13 @@ def owner_names(owners):
     return {"ko": ", ".join(names), "en": ", ".join(COMPANY_EN.get(n, n) for n in names)}
 
 
+# 기술이전 예정 특허 (출원번호 → 기업명). 양도가 끝나 최종권리자가 바뀌면 여기서 지움
+PLANNED_TRANSFER = {
+    "10-2022-0119403": "㈜더블유피",
+}
+COMPANY_EN["㈜더블유피"] = "WP Co., Ltd."
+
+
 def transfer(r):
     """학교가 출원한 뒤 최종권리자가 기업으로 바뀐 특허 → 기술이전(특허양도) 기업명."""
     owners = [o for o in clean(r.get("최종권리자")).split("|") if o]
@@ -198,6 +205,9 @@ for r in rows(find("특허등록")):
             "transfer": transfer(r),
             "joint": joint(r),
         })
+        p = PLANNED_TRANSFER.get(patents[-1]["appNo"])
+        if p and not patents[-1]["transfer"]:
+            patents[-1]["planned"] = owner_names([p])
         continue
     title = clean(r.get("지식재산권명"))
     # "국문명(English name)" 형태면 분리 (영문명이 '...'로 잘린 경우 포함)

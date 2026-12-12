@@ -419,6 +419,7 @@ function mergeEdu(list) {
           ${it.title_en ? `<div class="pub-meta"><i>${bi(en, ko)}</i></div>` : ""}
           <div class="pub-meta">${bi("등록번호", "Reg. No.")} ${esc(it.regNo)} (${esc(it.regDate)}) · ${bi("출원", "Appl.")} ${esc(it.appNo)} (${esc(it.appDate)})<span class="badge">KR</span>${kipris ? `<a class="badge link" href="${kipris}" target="_blank" rel="noopener" title="KIPRIS">KIPRIS ↗</a>` : ""}</div>
           ${it.transfer ? `<div class="pub-meta"><span class="badge transfer-badge"><span class="tb-text">${bi(`기술이전(특허양도) - ${esc(it.transfer.ko)}`, `Technology transfer (patent assignment) - ${esc(it.transfer.en)}`)}</span></span></div>` : ""}
+          ${it.planned ? `<div class="pub-meta"><span class="badge transfer-badge"><span class="tb-text">${bi(`기술이전 예정 - ${esc(it.planned.ko)}`, `Technology transfer planned - ${esc(it.planned.en)}`)}</span></span></div>` : ""}
           ${it.joint ? `<div class="pub-meta transfer">${bi(`공동특허 - ${esc(it.joint.ko)}`, `Joint patent - ${esc(it.joint.en)}`)}</div>` : ""}</div></li>`;
       }
       return `<li class="pub" data-n="${n}"><div><div class="pub-title">${esc(it.title)}</div>
