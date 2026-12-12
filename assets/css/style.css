@@ -275,15 +275,11 @@ a.card, a.card:hover { color: inherit; }
 .join .grid > div { border-top: 1px solid rgba(255,255,255,.18); padding-top: 14px; }
 
 /* ---------- members / profile ---------- */
-.profile { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 24px; }
-.profile-photo { border-radius: 6px; border: 1px solid var(--line); background: #fff; padding: 6px; }
+.profile { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 24px; }
 .profile h2 { font-size: 26px; margin-bottom: 2px; }
 .profile .en { color: var(--muted); font-size: 16px; font-weight: 500; }
 .profile .role { color: var(--accent-ink); font: 600 13px var(--font-head); letter-spacing: .04em; text-transform: uppercase; margin: 6px 0 16px; }
 .profile ul { padding-left: 18px; }
-.contact-list { list-style: none; padding: 0 !important; margin: 14px 0 0; font-size: 14px; }
-.contact-list li { padding: 3px 0; }
-.contact-list b { display: inline-block; min-width: 60px; }
 .timeline { list-style: none; margin: 0 0 20px; padding: 0 !important; }
 .timeline li { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line-2); font-size: 14.5px; }
 .timeline .when { font: 700 13.5px var(--font-head); color: var(--accent-ink); }
@@ -455,8 +451,7 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
   .author__urls, .sidebar .side-ctas { grid-column: 1 / -1; }
   .author__urls { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
   .sidebar .side-ctas { margin-top: 6px; }
-  .profile, .ra-head, .footer-grid { grid-template-columns: 1fr; }
-  .profile-photo { max-width: 240px; }
+  .ra-head, .footer-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   body { font-size: 15.5px; }

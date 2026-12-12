@@ -279,12 +279,6 @@ function mergeEdu(list) {
     const p = L.pi;
     const tl = (arr) => arr.map((x) => `<li><span class="when">${T(x.when)}</span><span>${T(x.what)}${x.note ? `<span class="tl-note">${T(x.note)}</span>` : ""}</span></li>`).join("");
     $("#pi").innerHTML = `
-      <div><img class="profile-photo" src="${esc(p.photo)}" alt="Prof. ${esc(nameEnShort)}">
-        <ul class="contact-list">
-          ${c.office ? `<li><b>Office</b> ${T(c.office)}</li>` : ""}
-          ${c.phone ? `<li><b>Tel</b> ${esc(c.phone)}</li>` : ""}
-          ${c.email ? `<li><b>Email</b> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ""}
-        </ul></div>
       <div>
         <h2>${bi(`${esc(p.name)} <span class="en">${esc(p.nameEn)}</span>`, `${esc(p.nameEn)} <span class="en">${esc(p.name)}</span>`)}</h2>
         <div class="role">${T(p.title).replace(/Senior Member of the IEEE/g, "<em>$&</em>")}</div>

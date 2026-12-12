@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.60 | 2026-12-12 | Members 「Principal Investigator」 카드에서 교수 사진과 Tel · Email 삭제 — 카드는 이름 · 이력만 한 칸으로 표시(왼쪽 사이드바 사진 · 연락처는 그대로) |
 | v1.59 | 2026-12-12 | Latest News SketchMax 구두 발표 소식 분류를 Publication → People로 변경 |
 | v1.58 | 2026-12-12 | Latest News에 김대경 교수 「2D FEM Analysis of Electric Machines from Hand-Drawn Sketches (SketchMax)」 구두 발표 소식 추가 — 공업기술연구소 연구성과 발표대회(12.10)·광주·전남지역 전기 관련 학회 추계학술대회(12.11), SketchMax 페이지 링크 |
 | v1.57 | 2026-12-12 | Publications 「Flagship Technologies」 제목 옆 빨간 「PDF ↗」 표시 삭제(글자가 안 보이고 빨간 상자로만 보이던 문제) — 제목을 누르면 PDF가 열리는 것은 그대로 |
