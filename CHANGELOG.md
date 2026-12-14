@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.65 | 2026-12-14 | Capstone 2025 「색온도 스펙트럼과 태양광 스트링의 임피던스를 이용한 DC 아크 검출 및 전원 차단장치」 성과 표시 「특허출원」 → 「특허등록」(영문 Patent filed → Patent registered) · 「조명·전기설비 캡스톤디자인 경진대회 최우수상」 → 「한국조명·전기설비학회 캡스톤디자인 경진대회 최우수상」(영문 Grand Prize, KIIEE Capstone Design Competition) |
 | v1.64 | 2026-12-14 | 왼쪽 사이드바 교수 소개 첫 줄 「Professor @ Sunchon National University」 → 「Professor @ SCNU」 |
 | v1.63 | 2026-12-14 | 왼쪽 사이드바 교수 소개 글에 「Smart Energy Research Institute」(한국어 화면: 스마트에너지연구소) 줄 추가 |
 | v1.62 | 2026-12-14 | Projects 과제명 변경 — 「글로벌 협력을 통한 이차전지 및 에너지 전력변환 연구 기반 구축(대학연구소기반 구축사업)」 (수행연구과제_2026년.xlsx 수정 후 build_data.py 재실행, 영문명 갱신) |

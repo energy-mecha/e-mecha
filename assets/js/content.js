@@ -226,8 +226,8 @@ window.LAB = {
     { year: "2025", yt: "ha_2q9V-PNk",
       title: { ko: "색온도 스펙트럼과 태양광 스트링의 임피던스를 이용한 DC 아크 검출 및 전원 차단장치", en: "DC Arc Detection and Power Cut-off Device Using Color-Temperature Spectrum and PV String Impedance" },
       awards: [
-        { ko: "조명·전기설비 캡스톤디자인 경진대회 최우수상", en: "Grand Prize, Lighting & Electrical Installation Capstone Design Competition" },
-        { ko: "특허출원", en: "Patent filed" },
+        { ko: "한국조명·전기설비학회 캡스톤디자인 경진대회 최우수상", en: "Grand Prize, KIIEE Capstone Design Competition" },
+        { ko: "특허등록", en: "Patent registered" },
         { ko: "대한전기학회 학술대회 발표", en: "Presented at KIEE Conference" } ] },
     { year: "2024", yt: "MDxx5ssl2ws",
       title: { ko: "바이패스 다이오드의 특성을 이용한 모듈 고장 위치 검출 및 원인 진단", en: "PV Module Fault Localization and Root-Cause Diagnosis Using Bypass Diode Characteristics" },
