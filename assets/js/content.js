@@ -320,6 +320,7 @@ window.LAB = {
     { group: "academia", name: "Electric Driven System LAB", sub: { ko: "국립금오공과대학교 · Prof. Kyu-Yun Hwang", en: "Kumoh National Institute of Technology · Prof. Kyu-Yun Hwang" }, logo: "assets/img/partners/kit-edslab.png", url: "https://sites.google.com/view/edslab/home" },
     { group: "academia", name: "Electro Magnetic Energy Conversion Lab.", sub: { ko: "국립군산대학교 · Prof. Byung-Taek Kim", en: "Kunsan National University · Prof. Byung-Taek Kim" }, logo: "assets/img/partners/kunsan-emec.png", url: "https://sites.google.com/view/ksnu-emec" },
     { group: "academia", name: "Electric Machines Lab.", sub: { ko: "국립부경대학교 · Prof. Kyung-il Woo", en: "Pukyong National University · Prof. Kyung-il Woo" }, logo: "assets/img/partners/pknu.png", url: "https://electric-eng.pknu.ac.kr/electric-eng/4092" },
+    { group: "academia", name: "Advanced Control of Electric Energy Lab.", sub: { ko: "전북대학교 · Prof. Jae Suk Lee", en: "Jeonbuk National University · Prof. Jae Suk Lee" }, logo: "assets/img/partners/jbnu-ace.svg", url: "https://sites.google.com/view/e-drive-system-lab/ace" },
   ],
 
   /* ---------------- 뉴스 ----------------
