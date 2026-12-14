@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.74 | 2026-12-14 | Research 도서지역 UAM 물류를 AREA 06 → AREA 03으로 이동 — P2H · PV 04, PV 단선 검출 05, DC 아크 06(바로가기 순서 · 번호도 같이 변경) |
 | v1.73 | 2026-12-14 | Research에 「AREA 02 PSFB 컨버터 경부하 효율 향상 — 동기정류기를 고려한 스위칭 제어」 추가(IEEE ECCE 2026 논문 기반, 그림 4장 psfb-*.png) · 기존 AREA 02~05를 03~06으로, 바로가기 번호도 한 칸씩 뒤로(인재양성 07) |
 | v1.72 | 2026-12-14 | Research에 「AREA 05 도서지역 UAM 물류 — 운항 가용성 · 비행 에너지 · 배터리 교환 인프라」 추가(TTE 투고 원고 기반, 그림 5장 uam-*.png, 대표 논문 IEEE ECCE 2026) · 인재양성 바로가기 번호 05 → 06 |
 | v1.71 | 2026-12-14 | 홈 Partners 「Universities & Labs」에 전북대학교 Advanced Control of Electric Energy Lab.(ACE lab., Prof. Jae Suk Lee) 카드 추가 — 로고는 글자형 임시 SVG(jbnu-ace.svg) |

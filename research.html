@@ -29,10 +29,10 @@
           <div class="research-nav">
             <a class="chip" href="#dab"><span lang="ko">01 DAB 컨버터</span><span lang="en">01 DAB Converters</span></a>
             <a class="chip" href="#psfb"><span lang="ko">02 PSFB 경부하 효율</span><span lang="en">02 PSFB Light-Load Efficiency</span></a>
-            <a class="chip" href="#p2h">03 P2H · PV</a>
-            <a class="chip" href="#pv"><span lang="ko">04 PV 단선 검출</span><span lang="en">04 PV Disconnection</span></a>
-            <a class="chip" href="#arc"><span lang="ko">05 DC 아크</span><span lang="en">05 DC Arc</span></a>
-            <a class="chip" href="#uam"><span lang="ko">06 도서지역 UAM 물류</span><span lang="en">06 Island UAM Logistics</span></a>
+            <a class="chip" href="#uam"><span lang="ko">03 도서지역 UAM 물류</span><span lang="en">03 Island UAM Logistics</span></a>
+            <a class="chip" href="#p2h">04 P2H · PV</a>
+            <a class="chip" href="#pv"><span lang="ko">05 PV 단선 검출</span><span lang="en">05 PV Disconnection</span></a>
+            <a class="chip" href="#arc"><span lang="ko">06 DC 아크</span><span lang="en">06 DC Arc</span></a>
             <a class="chip" href="#hrd"><span lang="ko">07 인재양성</span><span lang="en">07 Workforce</span></a>
             <a class="chip" href="sketchmax.html">SketchMax ↗</a>
             <a class="chip" href="#facilities">Facilities</a>
@@ -122,11 +122,49 @@
       </div>
     </article>
 
-    <article class="research-area" id="p2h">
+    <article class="research-area" id="uam">
       <div class="container">
         <div class="ra-head">
           <div>
             <div class="num">AREA 03</div>
+            <div lang="ko">
+              <h2>도서지역 UAM 물류 — 운항 가용성 · 비행 에너지 · 배터리 교환 인프라</h2>
+              <p>여객선 항로 Waypoint로 해상 비행 회랑을 만들고, 실측 해상 부이의 1년치 시간별 바람(평균풍속 · 돌풍 · 풍향 · 기온)으로 모든 비행 구간을 판정하여 전동 UAM 물류의 운항 가용성, 비행 에너지, 버티포트 충전 인프라를 평가합니다.</p>
+              <ul>
+                <li>여객선 Waypoint 기반 <b>해상 UAM 비행 회랑</b> 및 허브 · 버티포트 노선망 구성</li>
+                <li>평균풍속 · 돌풍 · <b>방향성(측풍 · 정풍) 판정</b>을 적용한 연간 운항 시뮬레이션</li>
+                <li>비행 단계별 에너지 모델, 편류각 · <b>풍속 적응형 비행속도</b>를 반영한 회전익 전력 모델</li>
+                <li>버티포트 충전기 · 배터리 세트 이벤트 모델 기반 <b>배터리 교환(BSS) 인프라</b> 설계 및 배터리 사이클 열화 추정</li>
+              </ul>
+            </div>
+            <div lang="en">
+              <h2>UAM Logistics for Island Regions — Operational Availability, Flight Energy, and Battery-Swap Infrastructure</h2>
+              <p>We build maritime flight corridors from coastal ferry waypoints and gate every flight leg with a year of hourly buoy observations (mean wind, gust, direction, and temperature) to evaluate the operational availability, flight energy, and vertiport charging infrastructure of electric UAM logistics.</p>
+              <ul>
+                <li><b>Maritime UAM corridors</b> and hub–vertiport networks derived from ferry waypoint data</li>
+                <li>Year-long operations simulation with mean-wind, gust, and <b>directional (crosswind/headwind) gates</b></li>
+                <li>Flight-phase energy model and rotary-wing power model with crab angle and <b>wind-adaptive airspeed</b></li>
+                <li><b>Battery-swap infrastructure</b> sized with an event-based model of chargers and battery sets, and battery cycle-ageing estimates</li>
+              </ul>
+            </div>
+          </div>
+          <figure class="ra-hero fig"><img src="assets/img/uam-region.png" alt="Study region with ferry routes, hub and vertiports"><figcaption><span lang="ko">연구 대상 지역의 여객선 항로와 허브 · 버티포트</span><span lang="en">Ferry routes, hub, and vertiports in the study region</span></figcaption></figure>
+        </div>
+        <div class="figs c2">
+          <figure class="fig"><img src="assets/img/uam-framework.png" alt="UAM logistics operation framework"><figcaption><span lang="ko">UAM 물류 운항 평가 프레임워크</span><span lang="en">UAM logistics operation framework</span></figcaption></figure>
+          <figure class="fig"><img src="assets/img/uam-wind.png" alt="Hourly mean wind and gust distribution"><figcaption><span lang="ko">해상 부이 실측 풍속 분포 (2025년, 평균풍속 · 돌풍)</span><span lang="en">Observed buoy wind in 2025 (hourly mean and gust)</span></figcaption></figure>
+          <figure class="fig"><img src="assets/img/uam-completion.png" alt="Monthly completion rate by scenario"><figcaption><span lang="ko">시나리오별 월간 운항 완료율</span><span lang="en">Monthly completion rate by scenario</span></figcaption></figure>
+          <figure class="fig"><img src="assets/img/uam-charging.png" alt="Charging load at each node on a full-schedule day"><figcaption><span lang="ko">배터리 교환 운영 시 노드별 충전 부하 (전 운항일)</span><span lang="en">Charging load by node on a full-schedule day with battery swapping</span></figcaption></figure>
+        </div>
+        <div class="ref"><b>Selected:</b> Energy and Cost Analysis of Urban Air Mobility Logistics Based on Ferry Waypoint Data in South Korean Island Regions, <i>IEEE ECCE 2026</i>, 2026.10</div>
+      </div>
+    </article>
+
+    <article class="research-area" id="p2h">
+      <div class="container">
+        <div class="ra-head">
+          <div>
+            <div class="num">AREA 04</div>
             <div lang="ko">
               <h2>신재생에너지 성능 향상 — P2H(Power-to-Heat) 시스템</h2>
               <p>고정 부하를 사용하는 3kW급 P2H 시스템에서 한국 지역별 · 계절별 일사량과 모듈 온도를 고려하여 PV 모듈의 직렬-병렬 구성을 비교하고, 최적 전환점 기반의 재구성형 PV 어레이를 연구합니다.</p>
@@ -163,7 +201,7 @@
       <div class="container">
         <div class="ra-head">
           <div>
-            <div class="num">AREA 04</div>
+            <div class="num">AREA 05</div>
             <div lang="ko">
               <h2>PV 단선 위치 검출 시스템</h2>
               <p>PV 스트링의 모듈과 대지(ground) 사이 기생 커패시턴스가 모듈 수에 비례하는 특성을 이용하여, 단선 고장이 발생한 위치를 현장에서 빠르게 찾아내는 휴대형 검출 장치를 개발합니다.</p>
@@ -197,7 +235,7 @@
       <div class="container">
         <div class="ra-head">
           <div>
-            <div class="num">AREA 05</div>
+            <div class="num">AREA 06</div>
             <div lang="ko">
               <h2>DC 아크 발생기 및 검출 시스템</h2>
               <p>BIPV 등 DC 기반 태양광 시스템의 화재 위험을 줄이기 위해 표준화된 DC 아크 발생 장치와 아크 고장 검출기를 설계하고, 검출 성능을 실험적으로 검증합니다.</p>
@@ -224,44 +262,6 @@
           <figure class="fig"><img src="assets/img/arc-result.png" alt="DC arc detection results"><figcaption><span lang="ko">아크 발생 후 신속 검출 결과</span><span lang="en">Fast detection after arc initiation</span></figcaption></figure>
         </div>
         <div class="ref"><b>Selected:</b> BIPV 시스템의 안전성 향상을 위한 아크 고장 검출기 설계 및 특성 분석, <i>한국산업융합학회 논문집</i>, 2024.12</div>
-      </div>
-    </article>
-
-    <article class="research-area" id="uam">
-      <div class="container">
-        <div class="ra-head">
-          <div>
-            <div class="num">AREA 06</div>
-            <div lang="ko">
-              <h2>도서지역 UAM 물류 — 운항 가용성 · 비행 에너지 · 배터리 교환 인프라</h2>
-              <p>여객선 항로 Waypoint로 해상 비행 회랑을 만들고, 실측 해상 부이의 1년치 시간별 바람(평균풍속 · 돌풍 · 풍향 · 기온)으로 모든 비행 구간을 판정하여 전동 UAM 물류의 운항 가용성, 비행 에너지, 버티포트 충전 인프라를 평가합니다.</p>
-              <ul>
-                <li>여객선 Waypoint 기반 <b>해상 UAM 비행 회랑</b> 및 허브 · 버티포트 노선망 구성</li>
-                <li>평균풍속 · 돌풍 · <b>방향성(측풍 · 정풍) 판정</b>을 적용한 연간 운항 시뮬레이션</li>
-                <li>비행 단계별 에너지 모델, 편류각 · <b>풍속 적응형 비행속도</b>를 반영한 회전익 전력 모델</li>
-                <li>버티포트 충전기 · 배터리 세트 이벤트 모델 기반 <b>배터리 교환(BSS) 인프라</b> 설계 및 배터리 사이클 열화 추정</li>
-              </ul>
-            </div>
-            <div lang="en">
-              <h2>UAM Logistics for Island Regions — Operational Availability, Flight Energy, and Battery-Swap Infrastructure</h2>
-              <p>We build maritime flight corridors from coastal ferry waypoints and gate every flight leg with a year of hourly buoy observations (mean wind, gust, direction, and temperature) to evaluate the operational availability, flight energy, and vertiport charging infrastructure of electric UAM logistics.</p>
-              <ul>
-                <li><b>Maritime UAM corridors</b> and hub–vertiport networks derived from ferry waypoint data</li>
-                <li>Year-long operations simulation with mean-wind, gust, and <b>directional (crosswind/headwind) gates</b></li>
-                <li>Flight-phase energy model and rotary-wing power model with crab angle and <b>wind-adaptive airspeed</b></li>
-                <li><b>Battery-swap infrastructure</b> sized with an event-based model of chargers and battery sets, and battery cycle-ageing estimates</li>
-              </ul>
-            </div>
-          </div>
-          <figure class="ra-hero fig"><img src="assets/img/uam-region.png" alt="Study region with ferry routes, hub and vertiports"><figcaption><span lang="ko">연구 대상 지역의 여객선 항로와 허브 · 버티포트</span><span lang="en">Ferry routes, hub, and vertiports in the study region</span></figcaption></figure>
-        </div>
-        <div class="figs c2">
-          <figure class="fig"><img src="assets/img/uam-framework.png" alt="UAM logistics operation framework"><figcaption><span lang="ko">UAM 물류 운항 평가 프레임워크</span><span lang="en">UAM logistics operation framework</span></figcaption></figure>
-          <figure class="fig"><img src="assets/img/uam-wind.png" alt="Hourly mean wind and gust distribution"><figcaption><span lang="ko">해상 부이 실측 풍속 분포 (2025년, 평균풍속 · 돌풍)</span><span lang="en">Observed buoy wind in 2025 (hourly mean and gust)</span></figcaption></figure>
-          <figure class="fig"><img src="assets/img/uam-completion.png" alt="Monthly completion rate by scenario"><figcaption><span lang="ko">시나리오별 월간 운항 완료율</span><span lang="en">Monthly completion rate by scenario</span></figcaption></figure>
-          <figure class="fig"><img src="assets/img/uam-charging.png" alt="Charging load at each node on a full-schedule day"><figcaption><span lang="ko">배터리 교환 운영 시 노드별 충전 부하 (전 운항일)</span><span lang="en">Charging load by node on a full-schedule day with battery swapping</span></figcaption></figure>
-        </div>
-        <div class="ref"><b>Selected:</b> Energy and Cost Analysis of Urban Air Mobility Logistics Based on Ferry Waypoint Data in South Korean Island Regions, <i>IEEE ECCE 2026</i>, 2026.10</div>
       </div>
     </article>
 
