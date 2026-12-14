@@ -1617,12 +1617,11 @@ window.LAB_DATA = {
    "appNo": "10-2022-0119403",
    "regDate": "2025.12.08",
    "regNo": "10-2898838-0000",
-   "transfer": null,
-   "joint": null,
-   "planned": {
+   "transfer": {
     "ko": "㈜더블유피",
     "en": "WP Co., Ltd."
-   }
+   },
+   "joint": null
   },
   {
    "title": "DAB 컨버터에 사용되는 변압기의 변압비와 누설 인덕턴스 추정 시스템 및 그 방법",
