@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.69 | 2026-12-14 | 인스타그램 뉴스카드 생성 도구 추가(tools/news_cards.py) — Latest News 소식을 1080×1080 카드 이미지 2장(1: 영어, 2: 한국어)과 영어·한국어 캡션(.txt)으로 만들어 Homepage/instagram-cards/에 저장, 사이트 화면 변경 없음 |
 | v1.68 | 2026-12-14 | 왼쪽 사이드바 교수 소개 첫 줄 「Professor @ SCNU」 → 「Professor」 |
 | v1.67 | 2026-12-14 | Journals 2006–2009 논문 5편 학술지명 앞에 「IEEE」 추가 — TRANSACTIONS ON MAGNETICS(3) · POWER ELECTRONICS · INDUSTRY APPLICATIONS → IEEE TRANSACTIONS ON …(build_data.py에서 자동 보정) |
 | v1.66 | 2026-12-14 | Patents 「태양광 단선 검출기 및 이를 이용한 검출 방법」(10-2022-0119403) 배지 「기술이전 예정 - ㈜더블유피」 → 「기술이전(특허양도) - ㈜더블유피」 — build_data.py PLANNED_TRANSFER를 MANUAL_TRANSFER(엑셀 반영 전 기술이전)로 변경, 예정 배지 코드 삭제 |
