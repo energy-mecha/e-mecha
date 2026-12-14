@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.77 | 2026-12-14 | Research AREA 03 도서지역 UAM 물류에 3D 운항 시뮬레이션 영상 2편 추가(assets/video/uam-1.mp4 6초 · uam-2.mp4 18초, data-rate로 0.5배속 재생) · 동영상 figure는 클릭 확대(lightbox) 제외 |
 | v1.76 | 2026-12-14 | 홈 「Research Areas」 카드 정리 — P2H · PV 단선 · DC 아크 카드 3장을 「태양광 시스템」 1장으로 합치고 「PSFB 경부하 효율」 · 「도서지역 UAM 물류」 카드 추가(DAB · PSFB · UAM · 태양광 · SketchMax 5장) |
 | v1.75 | 2026-12-14 | Research AREA 04~06(P2H · PV, PV 단선 검출, DC 아크)을 「AREA 04 태양광 시스템 성능 향상 및 고장 진단 · 안전」 하나로 합침 — 소제목 3개(P2H · PV 단선 · DC 아크, 기존 #p2h · #pv · #arc 링크 유지), 그림 10장 · 대표 논문 3편 유지, 바로가기 「04 태양광 시스템」 · 인재양성 05 |
 | v1.74 | 2026-12-14 | Research 도서지역 UAM 물류를 AREA 06 → AREA 03으로 이동 — P2H · PV 04, PV 단선 검출 05, DC 아크 06(바로가기 순서 · 번호도 같이 변경) |

@@ -166,6 +166,9 @@ function mergeEdu(list) {
   </div>`;
   document.body.append(footer);
 
+  // data-rate 가 있는 동영상은 그 배속으로 재생
+  document.querySelectorAll("video[data-rate]").forEach((v) => { v.defaultPlaybackRate = v.playbackRate = +v.dataset.rate; });
+
   /* ---------- lightbox (figure 확대) ---------- */
   const lb = document.createElement("div");
   lb.className = "lightbox";
@@ -177,6 +180,7 @@ function mergeEdu(list) {
     const f = e.target.closest(".fig, .zoom");
     if (!f) return;
     const img = f.tagName === "IMG" ? f : f.querySelector("img");
+    if (!img) return; // 동영상 figure 는 확대하지 않음
     lb.firstChild.src = img.src;
     lb.firstChild.alt = img.alt;
     lb.classList.add("open");
