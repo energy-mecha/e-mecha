@@ -95,7 +95,8 @@ for r in rows(find("저널실적")):
     journals.append({
         "date": ym(r.get("게재년월")),
         "title": clean(r.get("논문명")),
-        "venue": clean(r.get("학술지명")),
+        # 엑셀에 'IEEE'가 빠진 IEEE 학술지명 보정 (예: TRANSACTIONS ON MAGNETICS)
+        "venue": re.sub(r"^TRANSACTIONS ON ", "IEEE TRANSACTIONS ON ", clean(r.get("학술지명"))),
         "scope": "intl" if "국제" in kind else "dom",
         "index": "SCI(E)" if "SCI" in kind else ("KCI" if "KCI" in kind else ""),
     })

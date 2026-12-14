@@ -397,7 +397,7 @@ window.LAB_DATA = {
   {
    "date": "2009.03",
    "title": "EXCITER DESIGN AND CHARACTERISTIC ANALYSIS OF A WRITTEN-POLE MOTOR",
-   "venue": "TRANSACTIONS ON MAGNETICS",
+   "venue": "IEEE TRANSACTIONS ON MAGNETICS",
    "scope": "intl",
    "index": "SCI(E)"
   },
@@ -411,28 +411,28 @@ window.LAB_DATA = {
   {
    "date": "2008.11",
    "title": "Newly Structured Double Excited Two-Degree-of-Freedom Motor for Security Camera",
-   "venue": "TRANSACTIONS ON MAGNETICS",
+   "venue": "IEEE TRANSACTIONS ON MAGNETICS",
    "scope": "intl",
    "index": "SCI(E)"
   },
   {
    "date": "2008.01",
    "title": "A Novel Starting Method of the SPM-type BLDC Motors without Position Sensor for Reciprocating Compressor",
-   "venue": "TRANSACTIONS ON INDUSTRY APPLICATIONS",
+   "venue": "IEEE TRANSACTIONS ON INDUSTRY APPLICATIONS",
    "scope": "intl",
    "index": "SCI(E)"
   },
   {
    "date": "2006.11",
    "title": "Commutation Torque Ripple Reduction in a Position Sensorless Brushless DC Motor Drive",
-   "venue": "TRANSACTIONS ON POWER ELECTRONICS",
+   "venue": "IEEE TRANSACTIONS ON POWER ELECTRONICS",
    "scope": "intl",
    "index": "SCI(E)"
   },
   {
    "date": "2006.10",
    "title": "A Novel Equivalent Circuit Model of Linear Induction Motor Based on Finite Element Analysis and Its Coupling With External Circuits",
-   "venue": "TRANSACTIONS ON MAGNETICS",
+   "venue": "IEEE TRANSACTIONS ON MAGNETICS",
    "scope": "intl",
    "index": "SCI(E)"
   }

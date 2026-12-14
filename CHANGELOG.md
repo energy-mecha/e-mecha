@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.67 | 2026-12-14 | Journals 2006–2009 논문 5편 학술지명 앞에 「IEEE」 추가 — TRANSACTIONS ON MAGNETICS(3) · POWER ELECTRONICS · INDUSTRY APPLICATIONS → IEEE TRANSACTIONS ON …(build_data.py에서 자동 보정) |
 | v1.66 | 2026-12-14 | Patents 「태양광 단선 검출기 및 이를 이용한 검출 방법」(10-2022-0119403) 배지 「기술이전 예정 - ㈜더블유피」 → 「기술이전(특허양도) - ㈜더블유피」 — build_data.py PLANNED_TRANSFER를 MANUAL_TRANSFER(엑셀 반영 전 기술이전)로 변경, 예정 배지 코드 삭제 |
 | v1.65 | 2026-12-14 | Capstone 2025 「색온도 스펙트럼과 태양광 스트링의 임피던스를 이용한 DC 아크 검출 및 전원 차단장치」 성과 표시 「특허출원」 → 「특허등록」(영문 Patent filed → Patent registered) · 「조명·전기설비 캡스톤디자인 경진대회 최우수상」 → 「한국조명·전기설비학회 캡스톤디자인 경진대회 최우수상」(영문 Grand Prize, KIIEE Capstone Design Competition) |
 | v1.64 | 2026-12-14 | 왼쪽 사이드바 교수 소개 첫 줄 「Professor @ Sunchon National University」 → 「Professor @ SCNU」 |
