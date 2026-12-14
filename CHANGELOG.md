@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.72 | 2026-12-14 | Research에 「AREA 05 도서지역 UAM 물류 — 운항 가용성 · 비행 에너지 · 배터리 교환 인프라」 추가(TTE 투고 원고 기반, 그림 5장 uam-*.png, 대표 논문 IEEE ECCE 2026) · 인재양성 바로가기 번호 05 → 06 |
 | v1.71 | 2026-12-14 | 홈 Partners 「Universities & Labs」에 전북대학교 Advanced Control of Electric Energy Lab.(ACE lab., Prof. Jae Suk Lee) 카드 추가 — 로고는 글자형 임시 SVG(jbnu-ace.svg) |
 | v1.70 | 2026-12-14 | 왼쪽 사이드바 교수 소개 「Professor」 아래에 「Senior Member of the IEEE」 줄 추가 |
 | v1.69 | 2026-12-14 | 인스타그램 뉴스카드 생성 도구 추가(tools/news_cards.py) — Latest News 소식을 1080×1080 카드 이미지 2장(1: 영어, 2: 한국어)과 영어·한국어 캡션(.txt)으로 만들어 Homepage/instagram-cards/에 저장, 사이트 화면 변경 없음 |
