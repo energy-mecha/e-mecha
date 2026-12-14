@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.62 | 2026-12-14 | Projects 과제명 변경 — 「글로벌 협력을 통한 이차전지 및 에너지 전력변환 연구 기반 구축(대학연구소기반 구축사업)」 (수행연구과제_2026년.xlsx 수정 후 build_data.py 재실행, 영문명 갱신) |
 | v1.61 | 2026-12-12 | Latest News에 IEEE 논문 작성 · 교정용 Claude Code 스킬 「ieee-peec-writer」 GitHub 공개 소식 추가 — GitHub 저장소 링크 |
 | v1.60 | 2026-12-12 | Members 「Principal Investigator」 카드에서 교수 사진과 Tel · Email 삭제 — 카드는 이름 · 이력만 한 칸으로 표시(왼쪽 사이드바 사진 · 연락처는 그대로) |
 | v1.59 | 2026-12-12 | Latest News SketchMax 구두 발표 소식 분류를 Publication → People로 변경 |

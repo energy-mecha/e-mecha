@@ -373,7 +373,7 @@ window.LAB = {
   projectsEn: {
     "AI중심대학": "AI-Centered University Program",
     "초광역 성장엔진 인재양성": "Mega-Regional Growth Engine Talent Development Program",
-    "글로벌 협력을 통한 이차전지 및 에너지 전력변환 연구 기반 구축": "Building a Research Base for Secondary Batteries and Energy Power Conversion through Global Cooperation",
+    "글로벌 협력을 통한 이차전지 및 에너지 전력변환 연구 기반 구축(대학연구소기반 구축사업)": "Building a Research Base for Secondary Batteries and Energy Power Conversion through Global Cooperation (University Research Institute Infrastructure Support Program)",
     "드론향 배터리 스왑 스테이션(BSS)의 배터리 충전제어 기술개발": "Battery Charging Control for Drone Battery Swap Stations (BSS)",
     "스마트팜 단지 내 e-DAS 송전선로 모니터링 시스템 기술개발": "e-DAS Power Line Monitoring System for Smart Farm Complexes",
     "드론 배터리 스왑 스테이션(BSS) 및 CSMS 기반 드론 운용 인프라 개발": "Drone Operation Infrastructure Based on Battery Swap Stations (BSS) and CSMS",
