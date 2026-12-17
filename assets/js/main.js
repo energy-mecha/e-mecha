@@ -28,7 +28,6 @@ function mergeEdu(list) {
     ["members.html", "Members", "members"],
     ["research.html", "Research", "research"],
     ["publications.html", "Publications", "publications"],
-    ["projects.html", "Projects", "projects"],
     ["teaching.html", "Teaching", "teaching"],
     ["sketchmax.html", "SketchMax", "sketchmax"],
     ["gallery.html", "Gallery", "gallery"],
@@ -571,7 +570,7 @@ function mergeEdu(list) {
   }
 
   /* ---------- PROJECTS ---------- */
-  if (page === "projects") {
+  if ($("#proj-on")) {
     const ROLE = { "연구책임자": "Principal Investigator", "공동연구자": "Co-Investigator" };
     const PEN = L.projectsEn || {}, AEN = L.agencyEn || {};
     const row = (p) => `<tr><td class="period">${esc(p.start)} – ${esc(p.end)}</td>
@@ -581,6 +580,7 @@ function mergeEdu(list) {
     $("#proj-on").innerHTML = on.map(row).join("") || `<tr><td colspan="4">—</td></tr>`;
     $("#proj-done").innerHTML = done.map(row).join("");
     $("#proj-count").innerHTML = bi(`진행 ${on.length}건 · 완료 ${done.length}건`, `${on.length} ongoing · ${done.length} completed`);
+    if (location.hash === "#projects") $("#projects").scrollIntoView(); // 표가 나중에 그려져 위치가 밀리므로 다시 이동
   }
 
   reveal();

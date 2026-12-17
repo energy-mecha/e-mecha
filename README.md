@@ -9,7 +9,7 @@
 | `members.html` | 지도교수, 구성원, 졸업생, 연락처 |
 | `research.html` | 연구분야 상세(DAB, P2H, PV 단선 검출, DC 아크, 인재양성), 보유장비 |
 | `publications.html` | 국제/국내 저널, 국제/국내 학술대회, 특허 (탭 · 검색 · 연도 필터) — 특허 탭: 대표 특허기술 카드 · 연도별/기술분야별 보기(분류는 `content.js` 의 `patentFields`) · 협력 안내 |
-| `projects.html` | 진행/완료 연구과제 |
+| `projects.html` | research.html#projects 로 이동하는 안내 페이지 (연구과제는 Research 하단에 통합) |
 | `teaching.html` | 담당 교과목 (목록은 `content.js` 의 `teaching`) |
 | `sketchmax.html` | 연구실 개발 프로그램 SketchMax 소개 (그림: `assets/img/sketchmax/`) |
 | `capstone.html` | 종합설계(캡스톤디자인) 과제 — 영상·수상 (`content.js` 의 `capstone`) |

@@ -442,7 +442,7 @@ S.push({ t: ["소식 · 함께하기", "News & join us"],
   R: function(){
     var c = LB.contact || {};
     var lk = [["research.html", "연구 분야", "Research", "4대 연구 주제", "four research themes"], ["publications.html", "논문 · 특허", "Publications", "저널 · 학회 · 특허", "journals, conferences, patents"],
-      ["members.html", "구성원", "Members", "교수 · 학생 · 졸업생", "professor, students, alumni"], ["projects.html", "연구과제", "Projects", "수행 과제", "funded projects"],
+      ["members.html", "구성원", "Members", "교수 · 학생 · 졸업생", "professor, students, alumni"], ["research.html#projects", "연구과제", "Projects", "수행 과제", "funded projects"],
       ["teaching.html", "교육", "Teaching", "강의 · 비교과과정", "courses & workshops"], ["awards.html", "수상", "Awards", "수상 실적", "honours"]]
       .map(function(a){ return '<a href="' + a[0] + '">' + bi(a[1], a[2]) + '<small>' + bi(a[3], a[4]) + '</small></a>'; }).join("");
     return '<div class="pg"><div class="kicker">' + bi("함께하기", "Join us") + '</div>' +
