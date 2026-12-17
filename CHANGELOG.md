@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.83 | 2026-12-17 | Gallery에 「종합설계 마지막 수업 후 모임」(12.16) 사진 추가 |
 | v1.82 | 2026-12-17 | Gallery에 연도 뱃지 필터 추가 — 데이터에 있는 연도가 자동으로 뱃지로 생성되며 분류 · 검색과 함께 사용 |
 | v1.81 | 2026-12-17 | Gallery 카드를 한 줄에 3개로 배치(태블릿 2개 · 모바일 1개) |
 | v1.80 | 2026-12-17 | Gallery에 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」(12.15~16, Purdue Woongkul Lee 교수) 현장 사진 6장 추가 |
