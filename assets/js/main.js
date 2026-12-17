@@ -170,6 +170,13 @@ function mergeEdu(list) {
   // data-rate 가 있는 동영상은 그 배속으로 재생
   document.querySelectorAll("video[data-rate]").forEach((v) => { v.defaultPlaybackRate = v.playbackRate = +v.dataset.rate; });
 
+  /* 확대 창은 왼쪽 사이드바 · 상단 메뉴를 가리지 않고 본문 영역 위에만 띄움 (좁은 화면에서는 전체 화면) */
+  const placeOver = (el) => {
+    const sb = $(".sidebar");
+    el.style.left = sb && getComputedStyle(sb).position === "sticky" ? `${Math.round(sb.getBoundingClientRect().right + 24)}px` : "0";
+    el.style.top = `${Math.max(0, Math.round($(".site-header").getBoundingClientRect().bottom))}px`;
+  };
+
   /* ---------- lightbox (figure 확대) ---------- */
   const lb = document.createElement("div");
   lb.className = "lightbox";
@@ -184,6 +191,7 @@ function mergeEdu(list) {
     if (!img) return; // 동영상 figure 는 확대하지 않음
     lb.firstChild.src = img.src;
     lb.firstChild.alt = img.alt;
+    placeOver(lb);
     lb.classList.add("open");
   });
 
@@ -384,31 +392,65 @@ function mergeEdu(list) {
   if (page === "gallery") {
     const CAT = { conf: ["학술대회", "Conferences"], visit: ["방문 · 교류", "Visits"], life: ["연구실 생활", "Lab Life"] };
     const items = [...L.gallery].sort((a, b) => b.d.localeCompare(a.d));
+    const src = (f) => `assets/img/gallery/${esc(f)}`;
     const grid = $("#gal-grid");
-    const render = (c) => {
-      grid.innerHTML = items.map((g, i) => ({ g, i })).filter(({ g }) => c === "all" || g.cat === c).map(({ g, i }) => `
-        <article class="gal-card zoom-gal" data-i="${i}" tabindex="0">
-          <div class="gal-img"><img src="assets/img/gallery/${esc(g.img[0])}" alt="${esc(g.title.en)}" loading="lazy">${g.img.length > 1 ? `<span class="gal-n">${g.img.length} Photos</span>` : ""}</div>
-          <div class="gal-body"><span class="gal-cat">${bi(CAT[g.cat][0], CAT[g.cat][1])}</span><h3>${T(g.title)}</h3><p>${T(g.desc)}</p>
-          <div class="gal-meta"><span>${esc(g.d)}</span>${(g.tags || []).map((t) => `<span class="gal-tag">${esc(t)}</span>`).join("")}</div></div>
-        </article>`).join("");
+    let cat = "all", q = "";
+    const txt = (g) => [g.title.ko, g.title.en, g.desc.ko, g.desc.en, ...(g.tags || [])].join(" ").toLowerCase();
+    const render = () => {
+      const list = items.map((g, i) => ({ g, i })).filter(({ g }) => (cat === "all" || g.cat === cat) && txt(g).includes(q));
+      grid.innerHTML = list.map(({ g, i }) => `
+        <article class="gal-card" data-i="${i}" tabindex="0">
+          <div class="gal-media"><div class="gal-track">${g.img.map((f) => `<div class="gal-slide" style="background-image:url('${src(f)}')"></div>`).join("")}</div></div>
+          <span class="gal-badge">${g.img.length} Photo${g.img.length > 1 ? "s" : ""}</span>
+          ${g.img.length > 1 ? `<button type="button" class="gal-arrow prev" aria-label="Prev">‹</button><button type="button" class="gal-arrow next" aria-label="Next">›</button><div class="gal-dots">${g.img.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>` : ""}
+          <div class="gal-ov"><span class="gal-pill">${bi(CAT[g.cat][0], CAT[g.cat][1])}</span><h3>${T(g.title)}</h3><p>${T(g.desc)}</p>
+            <div class="gal-meta"><span>${esc(g.d.replaceAll("-", "."))}</span>${(g.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</div></div>
+        </article>`).join("") || `<p class="gal-empty">${bi("검색 결과가 없습니다.", "No results.")}</p>`;
     };
     $("#gal-filter").innerHTML = [["all", ["전체", "All"]], ...Object.entries(CAT)].map(([k, v]) => `<button type="button" data-c="${k}" class="nf-chip${k === "all" ? " on" : ""}">${bi(v[0], v[1])}</button>`).join("");
     $("#gal-filter").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      $("#gal-filter").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-      render(b.dataset.c);
+      cat = b.dataset.c; $("#gal-filter").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); render();
     });
-    // 카드 클릭 → 모든 사진을 차례로 볼 수 있게 lightbox 에 이어 보여줌(클릭할 때마다 다음 장)
-    const open = (card) => {
-      const g = items[card.dataset.i]; let k = 0;
-      const show = () => { lb.firstChild.src = `assets/img/gallery/${g.img[k]}`; lb.firstChild.alt = g.title.en; lb.classList.add("open"); };
-      show();
-      if (g.img.length > 1) lb.addEventListener("click", function nx() { k++; if (k < g.img.length) { show(); lb.classList.add("open"); } else lb.removeEventListener("click", nx); });
+    $("#gal-q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); render(); });
+
+    // 카드 안 사진 넘기기
+    const go = (card, k) => {
+      const n = card.querySelectorAll(".gal-slide").length; k = (k + n) % n; card.dataset.k = k;
+      card.querySelector(".gal-track").style.transform = `translateX(-${k * 100}%)`;
+      card.querySelectorAll(".gal-dots i").forEach((d, j) => d.classList.toggle("on", j === k));
     };
-    grid.addEventListener("click", (e) => { const c = e.target.closest(".gal-card"); if (c) open(c); });
-    grid.addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest(".gal-card"); if (c) open(c); } });
-    render("all");
+    // 상세 모달: 큰 사진 + 설명 패널
+    const md = document.createElement("div");
+    md.className = "gal-modal";
+    md.innerHTML = `<div class="gal-modal-in"><div class="gal-m-media"><button type="button" class="gal-arrow prev" aria-label="Prev">‹</button><button type="button" class="gal-arrow next" aria-label="Next">›</button></div>
+      <aside class="gal-m-panel"><button type="button" class="gal-x" aria-label="Close">×</button><div class="gal-m-kicker">Gallery item</div><h2></h2><p class="gal-m-desc"></p><div class="gal-m-box"><span>Category</span><b class="gal-m-cat"></b></div><div class="gal-m-box"><span>Date</span><b class="gal-m-date"></b></div><div class="gal-m-box"><span>Photo</span><b class="gal-m-n"></b></div></aside></div>`;
+    document.body.append(md);
+    let cur = null, ck = 0;
+    const showM = () => { md.querySelector(".gal-m-media").style.backgroundImage = `url('${src(cur.img[ck])}')`; md.querySelector(".gal-m-n").textContent = `${ck + 1} / ${cur.img.length}`; };
+    const openM = (g, k) => {
+      cur = g; ck = k;
+      md.querySelector(".gal-m-cat").innerHTML = bi(CAT[g.cat][0], CAT[g.cat][1]);
+      md.querySelector("h2").innerHTML = T(g.title); md.querySelector(".gal-m-desc").innerHTML = T(g.desc);
+      md.querySelector(".gal-m-date").textContent = g.d.replaceAll("-", ".");
+      md.querySelectorAll(".gal-m-media .gal-arrow").forEach((b) => (b.hidden = g.img.length < 2));
+      placeOver(md);
+      showM(); md.classList.add("open");
+    };
+    md.addEventListener("click", (e) => {
+      if (e.target.closest(".gal-x") || e.target === md || e.target.classList.contains("gal-modal-in")) return md.classList.remove("open");
+      const a = e.target.closest(".gal-arrow"); if (a) { ck = (ck + (a.classList.contains("next") ? 1 : -1) + cur.img.length) % cur.img.length; showM(); }
+    });
+    document.addEventListener("keydown", (e) => { if (!md.classList.contains("open")) return; if (e.key === "Escape") md.classList.remove("open"); if (e.key === "ArrowRight") md.querySelector(".next").click(); if (e.key === "ArrowLeft") md.querySelector(".prev").click(); });
+    const act = (e) => {
+      const c = e.target.closest(".gal-card"); if (!c) return;
+      const a = e.target.closest(".gal-arrow");
+      if (a) { e.stopPropagation(); return go(c, (+c.dataset.k || 0) + (a.classList.contains("next") ? 1 : -1)); }
+      openM(items[c.dataset.i], +c.dataset.k || 0);
+    };
+    grid.addEventListener("click", act);
+    grid.addEventListener("keydown", (e) => e.key === "Enter" && act(e));
+    render();
   }
 
   /* ---------- AWARDS ---------- */

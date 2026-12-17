@@ -280,8 +280,7 @@ window.LAB = {
      cat: conf(학술대회) | visit(방문·교류) | life(연구실 생활)
      d: 날짜(YYYY-MM), img: assets/img/gallery/ 아래 사진 목록(첫 장이 대표) — 아래는 예시 항목 */
   gallery: [
-    { cat: "life", d: "2026-12", title: { ko: "연구실 장비 (예시)", en: "Lab equipment (sample)" }, desc: { ko: "예시 항목입니다. 실제 사진으로 교체하세요.", en: "Sample entry — replace with real photos." }, tags: ["Lab"], img: ["equip-1.png", "equip-2.png"] },
-    { cat: "conf", d: "2026-10", title: { ko: "학술대회 발표 (예시)", en: "Conference talk (sample)" }, desc: { ko: "예시 항목입니다.", en: "Sample entry." }, tags: ["ECCE"], img: ["dab-setup.jpg"] },
+    { cat: "life", d: "2026-12-15", title: { ko: "eMecha Lab 홈커밍 행사 2026", en: "eMecha Lab Homecoming Event 2026" }, desc: { ko: "2026년 홈커밍 행사에서 재학생, 졸업생, 협력 연구자가 함께 모여 교류하고 즐거운 시간을 보냈습니다.", en: "eMecha Lab hosted its 2026 Homecoming Event, bringing together current members, alumni, and collaborators for networking and community celebration." }, tags: ["Homecoming", "Networking"], img: ["homecoming-2026.jpg"] },
   ],
 
   /* ---------------- 수상 ---------------- */
