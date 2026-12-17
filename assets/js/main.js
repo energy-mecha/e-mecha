@@ -31,6 +31,7 @@ function mergeEdu(list) {
     ["projects.html", "Projects", "projects"],
     ["teaching.html", "Teaching", "teaching"],
     ["sketchmax.html", "SketchMax", "sketchmax"],
+    ["gallery.html", "Gallery", "gallery"],
     ["awards.html", "Awards", "awards"],
   ];
 
@@ -377,6 +378,37 @@ function mergeEdu(list) {
       w.appendChild(f);
       b.replaceWith(w);
     });
+  }
+
+  /* ---------- GALLERY ---------- */
+  if (page === "gallery") {
+    const CAT = { conf: ["학술대회", "Conferences"], visit: ["방문 · 교류", "Visits"], life: ["연구실 생활", "Lab Life"] };
+    const items = [...L.gallery].sort((a, b) => b.d.localeCompare(a.d));
+    const grid = $("#gal-grid");
+    const render = (c) => {
+      grid.innerHTML = items.map((g, i) => ({ g, i })).filter(({ g }) => c === "all" || g.cat === c).map(({ g, i }) => `
+        <article class="gal-card zoom-gal" data-i="${i}" tabindex="0">
+          <div class="gal-img"><img src="assets/img/gallery/${esc(g.img[0])}" alt="${esc(g.title.en)}" loading="lazy">${g.img.length > 1 ? `<span class="gal-n">${g.img.length} Photos</span>` : ""}</div>
+          <div class="gal-body"><span class="gal-cat">${bi(CAT[g.cat][0], CAT[g.cat][1])}</span><h3>${T(g.title)}</h3><p>${T(g.desc)}</p>
+          <div class="gal-meta"><span>${esc(g.d)}</span>${(g.tags || []).map((t) => `<span class="gal-tag">${esc(t)}</span>`).join("")}</div></div>
+        </article>`).join("");
+    };
+    $("#gal-filter").innerHTML = [["all", ["전체", "All"]], ...Object.entries(CAT)].map(([k, v]) => `<button type="button" data-c="${k}" class="nf-chip${k === "all" ? " on" : ""}">${bi(v[0], v[1])}</button>`).join("");
+    $("#gal-filter").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $("#gal-filter").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      render(b.dataset.c);
+    });
+    // 카드 클릭 → 모든 사진을 차례로 볼 수 있게 lightbox 에 이어 보여줌(클릭할 때마다 다음 장)
+    const open = (card) => {
+      const g = items[card.dataset.i]; let k = 0;
+      const show = () => { lb.firstChild.src = `assets/img/gallery/${g.img[k]}`; lb.firstChild.alt = g.title.en; lb.classList.add("open"); };
+      show();
+      if (g.img.length > 1) lb.addEventListener("click", function nx() { k++; if (k < g.img.length) { show(); lb.classList.add("open"); } else lb.removeEventListener("click", nx); });
+    };
+    grid.addEventListener("click", (e) => { const c = e.target.closest(".gal-card"); if (c) open(c); });
+    grid.addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest(".gal-card"); if (c) open(c); } });
+    render("all");
   }
 
   /* ---------- AWARDS ---------- */

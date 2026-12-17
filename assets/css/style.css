@@ -525,3 +525,20 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .co-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
 .co-site { margin-top: auto; padding-top: 4px; font-size: 10.5px; color: var(--accent-ink); }
 @media (max-width: 600px) { .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .co-logo { height: 28px; } .co-logo img { height: 22px; } }
+
+/* gallery */
+.gal-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.gal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.gal-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.gal-card:hover, .gal-card:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(27,27,25,.12); outline: none; }
+.gal-img { position: relative; aspect-ratio: 4/3; background: #eee; }
+.gal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-n { position: absolute; right: 8px; bottom: 8px; background: rgba(27,27,25,.75); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.gal-body { padding: 14px 16px 16px; }
+.gal-cat { font: 700 11.5px var(--font-head); color: var(--accent-ink); text-transform: uppercase; letter-spacing: .04em; }
+.gal-body h3 { margin: 4px 0 6px; font-size: 16.5px; }
+.gal-body p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+.gal-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+.gal-tag { background: var(--tint); color: var(--accent-ink); padding: 1px 8px; border-radius: 10px; }
+@media (max-width: 900px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .gal-grid { grid-template-columns: 1fr; } }

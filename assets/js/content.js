@@ -276,6 +276,14 @@ window.LAB = {
         { ko: "대한전기학회 학술대회 발표", en: "Presented at KIEE Conference" } ] },
   ],
 
+  /* ---------------- 갤러리 ----------------
+     cat: conf(학술대회) | visit(방문·교류) | life(연구실 생활)
+     d: 날짜(YYYY-MM), img: assets/img/gallery/ 아래 사진 목록(첫 장이 대표) — 아래는 예시 항목 */
+  gallery: [
+    { cat: "life", d: "2026-12", title: { ko: "연구실 장비 (예시)", en: "Lab equipment (sample)" }, desc: { ko: "예시 항목입니다. 실제 사진으로 교체하세요.", en: "Sample entry — replace with real photos." }, tags: ["Lab"], img: ["equip-1.png", "equip-2.png"] },
+    { cat: "conf", d: "2026-10", title: { ko: "학술대회 발표 (예시)", en: "Conference talk (sample)" }, desc: { ko: "예시 항목입니다.", en: "Sample entry." }, tags: ["ECCE"], img: ["dab-setup.jpg"] },
+  ],
+
   /* ---------------- 수상 ---------------- */
   awardsPI: [
     { y: "2026", t: { ko: "한국전자통신학회 2026 가을철종합학술대회 우수논문상 (경부하 손실 저감을 위한 Full Bridge 컨버터 제어 기법)", en: "Outstanding Paper Award, KIECS 2026 Fall Conference (Control Method of a Full-Bridge Converter for Light-Load Loss Reduction)" } },
