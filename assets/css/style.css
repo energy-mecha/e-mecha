@@ -226,8 +226,8 @@ a.card, a.card:hover { color: inherit; }
 
 /* news */
 .news-list { list-style: none; margin: 0; padding: 0; }
-.news-list li { display: grid; grid-template-columns: 58px 10px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; }
-.news-list li .mk { align-self: start; margin-top: 6.5px; }
+.news-list li { display: grid; grid-template-columns: 58px 104px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; }
+.nbadge { align-self: start; margin-top: 2px; display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font: 700 12px var(--font-head); color: var(--ink); white-space: nowrap; }
 .news-list li > span:last-child { min-width: 0; }
 .news-list li:last-child { border-bottom: 0; }
 .news-date { font: 700 13px var(--font-head); color: var(--muted); }
@@ -571,3 +571,4 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 @media (hover: none) { .gal-ov { opacity: 1; transform: none; } .gal-media::after { opacity: 1; } }
 #gal-year { flex-basis: 100%; order: 2; }
 #gal-year .nf-chip.on { background: var(--accent); border-color: var(--accent); }
+@media (max-width: 640px) { .news-list li { grid-template-columns: 58px minmax(0, 1fr); } .news-list li > span:last-child { grid-column: 1 / -1; } }

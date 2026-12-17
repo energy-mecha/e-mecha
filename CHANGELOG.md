@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.87 | 2026-12-17 | 최신 소식 — 날짜 옆에 분류 뱃지(Publication · Patent · Award · Grant · Teaching · People) 표시, 뱃지와 필터 버튼의 색 점(●/○) 제거 · 모바일은 날짜+뱃지 윗줄 / 본문 아랫줄 |
 | v1.86 | 2026-12-17 | Members Alumni에 정수연 박사(스마트에너지연구소 연구교수 2024~2025, 교육학박사) 추가 — 연구분야: 수학교육 · 공학교육 · 산학교육 |
 | v1.85 | 2026-12-17 | Research 페이지 — 「Facilities(보유 장비)」 섹션과 장비 목록 이미지 삭제, 제목 아래에 「Research Projects ↓」 뱃지 추가(클릭하면 연구과제 섹션으로 이동) |
 | v1.84 | 2026-12-17 | 상단 메뉴 Projects를 Research에 통합 — Research 맨 아래 「연구과제」 섹션(진행 · 완료 표)으로 이동, 바로가기 「Projects」 추가, 기존 projects.html은 research.html#projects로 자동 이동 · Lab Book 목차 링크 수정 |

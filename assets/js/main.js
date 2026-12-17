@@ -239,7 +239,7 @@ function mergeEdu(list) {
     const sel = new Set();
     const draw = () => {
       const items = L.news.filter((n) => !sel.size || sel.has(n.type)).slice(0, limit || 999);
-      el.innerHTML = items.map((n) => `<li><span class="news-date">${esc(n.date)}</span><span class="mk ${esc(n.type)}" title="${esc(TAG[n.type] || n.type)}"><span class="sr-only">${catLabel(n.type)}</span></span><span>${n.link ? `<a href="${esc(n.link)}">${T(n.text)}</a>` : T(n.text)}</span></li>`).join("");
+      el.innerHTML = items.map((n) => `<li><span class="news-date">${esc(n.date)}</span><span class="nbadge">${catLabel(n.type)}</span><span>${n.link ? `<a href="${esc(n.link)}">${T(n.text)}</a>` : T(n.text)}</span></li>`).join("");
       if (filterEl) filterEl.querySelectorAll(".nf-chip[data-t]").forEach((b) => {
         const on = sel.has(b.dataset.t);
         b.classList.toggle("on", on);
@@ -252,7 +252,7 @@ function mergeEdu(list) {
       const cnt = (t) => L.news.filter((n) => n.type === t).length;
       filterEl.setAttribute("role", "group");
       filterEl.setAttribute("aria-label", "News categories");
-      filterEl.innerHTML = NEWS_CAT.map(([t]) => `<button type="button" class="nf-chip" data-t="${t}" aria-pressed="false"><span class="mk ${t}" aria-hidden="true"></span>${catLabel(t)}<span class="nf-cnt">${cnt(t)}</span>${CHECK}</button>`).join("")
+      filterEl.innerHTML = NEWS_CAT.map(([t]) => `<button type="button" class="nf-chip" data-t="${t}" aria-pressed="false">${catLabel(t)}<span class="nf-cnt">${cnt(t)}</span>${CHECK}</button>`).join("")
         + `<button type="button" class="nf-chip nf-all">${bi("전체 보기", "Show all")}</button>`;
       filterEl.addEventListener("click", (e) => {
         const b = e.target.closest(".nf-chip");
