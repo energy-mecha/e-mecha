@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.79 | 2026-12-17 | 최신 소식 · Gallery에 「Purdue University POWER Lab. 공동연구 업무협약(MOU) 체결식」(12.16) 추가 — 스마트에너지연구소 소장 김대경 교수 · Woongkul Lee 교수 |
 | v1.78 | 2026-12-17 | Gallery 메뉴·페이지 추가(gallery.html) — 사진 카드(마우스를 올리면 아래 절반에 제목·설명, 카드 안 사진 넘기기, 검색·분류 필터), 클릭 시 큰 사진 + 설명 패널 · 첫 항목 「eMecha Lab 홈커밍 행사 2026」 · 그림 확대(lightbox)와 갤러리 확대 창은 왼쪽 사이드바 · 상단 메뉴를 가리지 않도록 변경 |
 | v1.77 | 2026-12-14 | Research AREA 03 도서지역 UAM 물류에 3D 운항 시뮬레이션 영상 2편 추가(assets/video/uam-1.mp4 6초 · uam-2.mp4 18초, data-rate로 0.5배속 재생) · 동영상 figure는 클릭 확대(lightbox) 제외 |
 | v1.76 | 2026-12-14 | 홈 「Research Areas」 카드 정리 — P2H · PV 단선 · DC 아크 카드 3장을 「태양광 시스템」 1장으로 합치고 「PSFB 경부하 효율」 · 「도서지역 UAM 물류」 카드 추가(DAB · PSFB · UAM · 태양광 · SketchMax 5장) |
