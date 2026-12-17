@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.82 | 2026-12-17 | Gallery에 연도 뱃지 필터 추가 — 데이터에 있는 연도가 자동으로 뱃지로 생성되며 분류 · 검색과 함께 사용 |
 | v1.81 | 2026-12-17 | Gallery 카드를 한 줄에 3개로 배치(태블릿 2개 · 모바일 1개) |
 | v1.80 | 2026-12-17 | Gallery에 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」(12.15~16, Purdue Woongkul Lee 교수) 현장 사진 6장 추가 |
 | v1.79 | 2026-12-17 | 최신 소식 · Gallery에 「Purdue University POWER Lab. 공동연구 업무협약(MOU) 체결식」(12.16) 추가 — 스마트에너지연구소 소장 김대경 교수 · Woongkul Lee 교수 |

@@ -394,10 +394,10 @@ function mergeEdu(list) {
     const items = [...L.gallery].sort((a, b) => b.d.localeCompare(a.d));
     const src = (f) => `assets/img/gallery/${esc(f)}`;
     const grid = $("#gal-grid");
-    let cat = "all", q = "";
+    let cat = "all", yr = "all", q = "";
     const txt = (g) => [g.title.ko, g.title.en, g.desc.ko, g.desc.en, ...(g.tags || [])].join(" ").toLowerCase();
     const render = () => {
-      const list = items.map((g, i) => ({ g, i })).filter(({ g }) => (cat === "all" || g.cat === cat) && txt(g).includes(q));
+      const list = items.map((g, i) => ({ g, i })).filter(({ g }) => (cat === "all" || g.cat === cat) && (yr === "all" || g.d.startsWith(yr)) && txt(g).includes(q));
       grid.innerHTML = list.map(({ g, i }) => `
         <article class="gal-card" data-i="${i}" tabindex="0">
           <div class="gal-media"><div class="gal-track">${g.img.map((f) => `<div class="gal-slide" style="background-image:url('${src(f)}')"></div>`).join("")}</div></div>
@@ -411,6 +411,13 @@ function mergeEdu(list) {
     $("#gal-filter").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       cat = b.dataset.c; $("#gal-filter").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); render();
+    });
+    // 연도 뱃지 (데이터에 있는 연도만, 최신순)
+    const years = [...new Set(items.map((g) => g.d.slice(0, 4)))];
+    $("#gal-year").innerHTML = [["all", bi("전체 연도", "All years")], ...years.map((y) => [y, y])].map(([k, v]) => `<button type="button" data-y="${k}" class="nf-chip${k === "all" ? " on" : ""}">${v}</button>`).join("");
+    $("#gal-year").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      yr = b.dataset.y; $("#gal-year").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); render();
     });
     $("#gal-q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); render(); });
 

@@ -527,7 +527,7 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 @media (max-width: 600px) { .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .co-logo { height: 28px; } .co-logo img { height: 22px; } }
 
 /* gallery (참고: bdai.yonsei.ac.kr/gallery) */
-.gal-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 26px; padding: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 8px 22px rgba(27,27,25,.05); }
+.gal-bar { row-gap: 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 26px; padding: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 8px 22px rgba(27,27,25,.05); }
 .gal-q { flex: 1 1 280px; border: 1px solid var(--line-2); border-radius: 14px; padding: 11px 14px; font: 14px var(--font-body); background: #fff; outline: none; }
 .gal-q:focus { border-color: var(--accent); }
 .gal-filter { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -569,3 +569,5 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 @media (max-width: 991px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gal-modal-in { inset: 14px; grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .gal-m-panel { max-height: 40vh; } }
 @media (max-width: 640px) { .gal-grid { grid-template-columns: 1fr; } }
 @media (hover: none) { .gal-ov { opacity: 1; transform: none; } .gal-media::after { opacity: 1; } }
+#gal-year { flex-basis: 100%; order: 2; }
+#gal-year .nf-chip.on { background: var(--accent); border-color: var(--accent); }
