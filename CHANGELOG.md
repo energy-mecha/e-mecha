@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.81 | 2026-12-17 | Gallery 카드를 한 줄에 3개로 배치(태블릿 2개 · 모바일 1개) |
 | v1.80 | 2026-12-17 | Gallery에 「Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip」(12.15~16, Purdue Woongkul Lee 교수) 현장 사진 6장 추가 |
 | v1.79 | 2026-12-17 | 최신 소식 · Gallery에 「Purdue University POWER Lab. 공동연구 업무협약(MOU) 체결식」(12.16) 추가 — 스마트에너지연구소 소장 김대경 교수 · Woongkul Lee 교수 |
 | v1.78 | 2026-12-17 | Gallery 메뉴·페이지 추가(gallery.html) — 사진 카드(마우스를 올리면 아래 절반에 제목·설명, 카드 안 사진 넘기기, 검색·분류 필터), 클릭 시 큰 사진 + 설명 패널 · 첫 항목 「eMecha Lab 홈커밍 행사 2026」 · 그림 확대(lightbox)와 갤러리 확대 창은 왼쪽 사이드바 · 상단 메뉴를 가리지 않도록 변경 |

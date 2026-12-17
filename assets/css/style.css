@@ -531,7 +531,7 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .gal-q { flex: 1 1 280px; border: 1px solid var(--line-2); border-radius: 14px; padding: 11px 14px; font: 14px var(--font-body); background: #fff; outline: none; }
 .gal-q:focus { border-color: var(--accent); }
 .gal-filter { display: flex; flex-wrap: wrap; gap: 8px; }
-.gal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; width: 70%; }
+.gal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .gal-card { position: relative; aspect-ratio: 4/5; border-radius: 24px; overflow: hidden; background: var(--ink); cursor: pointer; box-shadow: 0 16px 36px rgba(27,27,25,.16); transition: transform .3s, box-shadow .3s; }
 .gal-card:hover, .gal-card:focus-visible { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(27,27,25,.28); outline: none; }
 .gal-media, .gal-track { position: absolute; inset: 0; }
@@ -566,6 +566,6 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .gal-m-box { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
 .gal-m-box span { display: block; font-size: 12px; color: rgba(255,255,255,.55); margin-bottom: 3px; }
 .gal-x { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border: 0; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-size: 22px; cursor: pointer; }
-@media (max-width: 991px) { .gal-modal-in { inset: 14px; grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .gal-m-panel { max-height: 40vh; } }
-@media (max-width: 640px) { .gal-grid { grid-template-columns: 1fr; width: 100%; } }
+@media (max-width: 991px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gal-modal-in { inset: 14px; grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .gal-m-panel { max-height: 40vh; } }
+@media (max-width: 640px) { .gal-grid { grid-template-columns: 1fr; } }
 @media (hover: none) { .gal-ov { opacity: 1; transform: none; } .gal-media::after { opacity: 1; } }
