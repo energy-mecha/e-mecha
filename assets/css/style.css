@@ -196,9 +196,10 @@ a.card, a.card:hover { color: inherit; }
 .ex-st { color: var(--accent); border-color: var(--accent); }
 .ex-st.done { color: var(--muted); border-color: var(--line-2); }
 .ex-people { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
-.ex-list { list-style: none; counter-reset: ex; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.ex-list { list-style: none; counter-reset: ex; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .ex-list li { counter-increment: ex; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 12px 0 12px 40px; border-bottom: 1px solid var(--line); }
 .ex-list li::before { content: counter(ex); position: absolute; left: 2px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 13px/26px var(--font-head); text-align: center; }
+.ex-list li:last-child { border-bottom: 2px solid var(--ink); }
 .ex-list .ex-name { font-weight: 700; color: var(--ink); grid-column: 1; }
 .ex-list .ex-date { font-weight: 500; font-size: 14px; color: var(--accent); }
 .ex-list .ex-note { font-size: 13.5px; color: var(--muted); grid-column: 1; }
