@@ -180,6 +180,17 @@ window.LAB = {
      (동영상·그림은 각 폴더의 media/ 에 따로 있어야 GitHub 100MB 제한을 넘지 않습니다) */
   extracurricular: [
     { year: "2026",
+      title: { ko: "특강 「소방관이 본 대학 연구실 안전 - 전기·전자 연구실을 중심으로」", en: "Special Lecture \"University Laboratory Safety Seen by a Firefighter - Focusing on Electrical and Electronic Labs\"" },
+      people: [
+        { ko: "강사 : 광양소방서 강명원 과장", en: "Lecturer: Director Myeong-won Kang, Gwangyang Fire Station" },
+        { ko: "주관 : 김대경 교수", en: "Organizer: Prof. Dae-kyong Kim" },
+        { ko: "장소 : 국립순천대학교 공과대학 3호관 410호 에너지메카트로닉스 연구실", en: "Venue: Room 410, Engineering Building 3, Energy Mechatronics Lab., Sunchon National University" },
+      ],
+      items: [
+        { ko: "연구실 안전 특강", en: "Laboratory safety lecture",
+          date: { ko: "2026.12.22(화) 10:30 ~ 11:30", en: "Tue, Dec 22, 2026, 10:30–11:30" } },
+      ] },
+    { year: "2026",
       title: { ko: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (스마트에너지연구소 비교과 단기특화 교육과정, 지원 : 대학연구소 기반 구축 지원사업)", en: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (Smart Energy Research Institute short-term extracurricular course, supported by the University Research Institute Infrastructure Support Program)" },
       file: "edu/2026-ai-dc-power/course-plan.pdf",
       people: [
@@ -340,6 +351,7 @@ window.LAB = {
   /* ---------------- 뉴스 ----------------
      type: publication | award | people | grant | patent */
   news: [
+    { date: "2026.12", type: "teaching", link: "teaching.html#extracurricular-programs", text: { ko: "비교과과정 특강 「소방관이 본 대학 연구실 안전 - 전기·전자 연구실을 중심으로」 (강사: 광양소방서 강명원 과장) — 12.22(화) 10:30~11:30, 공과대학 3호관 410호 에너지메카트로닉스 연구실", en: "Extracurricular special lecture \"University Laboratory Safety Seen by a Firefighter - Focusing on Electrical and Electronic Labs\" (Director Myeong-won Kang, Gwangyang Fire Station) — Tue, Dec 22, 10:30–11:30, Room 410, Engineering Building 3" } },
     { date: "2026.10", type: "conference", link: "gallery.html", text: { ko: "IEEE ECCE 2026 논문 3편 발표 (PSFB 경부하 효율 향상, PV MPPT 입력 커패시터 영향, 도서지역 UAM 물류 에너지·비용 분석)", en: "Three papers presented at IEEE ECCE 2026 (PSFB light-load efficiency, input-capacitor effect on PV MPPT, and UAM logistics energy and cost analysis for island regions)" } },
     { date: "2026.12", type: "people", link: "gallery.html", text: { ko: "종합설계 학생들과 마지막 수업 후 종강 기념 저녁 식사 (12.16) — 즐거운 시간을 가졌습니다", en: "Capstone Design wrap-up dinner (Dec. 16) — after the final class, we enjoyed a pleasant evening together with the students" } },
     { date: "2026.12", type: "people", link: "gallery.html", text: { ko: "2026 홈커밍 행사 개최 (12.15) — 재학생 · 졸업생 · 협력 연구자가 함께 모여 교류하고 연구실 공동체를 축하하는 시간을 가졌습니다", en: "eMecha Lab hosted its 2026 Homecoming Event (Dec. 15), bringing together current members, alumni, and collaborators for networking and community celebration" } },
