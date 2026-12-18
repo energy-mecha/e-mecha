@@ -10,7 +10,7 @@
 const SCNU_EE = { ko: "국립순천대학교 전기공학과", en: "Electrical Engineering, Sunchon National University" };
 const SCNU_EE_STUDENT = { ko: "재학 : 국립순천대학교 전기공학과", en: "Electrical Engineering, Sunchon National University" };
 const CNU_JEONG = { ko: "전남대학교 수학과 · 통계학과", en: "Mathematics · Statistics, Chonnam National University" };
-const SCNU_JEONG = { ko: "국립순천대학교 수학교육(학)과", en: "Mathematics Education, Sunchon National University" };
+const SCNU_JEONG = { ko: "국립순천대학교 수학교육과", en: "Mathematics Education, Sunchon National University" };
 const EDU = (ko, en, school) => ({ ko: `${ko} : ${school.ko}`, en: `${en}, ${school.en}`, deg: { ko, en }, school });
 const POS = {
   phd: { ko: "박사과정", en: "Ph.D. Student" },
