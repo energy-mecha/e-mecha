@@ -179,7 +179,7 @@ window.LAB = {
      교재 HTML은 edu/<연도-주제>/ 폴더에 두고 file 에 경로를 적습니다.
      (동영상·그림은 각 폴더의 media/ 에 따로 있어야 GitHub 100MB 제한을 넘지 않습니다) */
   extracurricular: [
-    { year: "2026",
+    { year: "2026", kind: "lecture",
       title: { ko: "특강 「소방관이 본 대학 연구실 안전 - 전기·전자 연구실을 중심으로」", en: "Special Lecture \"University Laboratory Safety Seen by a Firefighter - Focusing on Electrical and Electronic Labs\"" },
       people: [
         { ko: "강사 : 광양소방서 강명원 과장", en: "Lecturer: Director Myeong-won Kang, Gwangyang Fire Station" },
@@ -190,7 +190,7 @@ window.LAB = {
         { ko: "연구실 안전 특강", en: "Laboratory safety lecture",
           date: { ko: "2026.12.22(화) 10:30 ~ 11:30", en: "Tue, Dec 22, 2026, 10:30–11:30" } },
       ] },
-    { year: "2026",
+    { year: "2026", kind: "camp",
       title: { ko: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (스마트에너지연구소 비교과 단기특화 교육과정, 지원 : 대학연구소 기반 구축 지원사업)", en: "Energy Boot Camp - AI Data Center Power Delivery from Grid to Chip (Smart Energy Research Institute short-term extracurricular course, supported by the University Research Institute Infrastructure Support Program)" },
       file: "edu/2026-ai-dc-power/course-plan.pdf",
       people: [
@@ -206,7 +206,7 @@ window.LAB = {
           date: { ko: "2026.12.16(수) 14:00 ~ 18:00", en: "Wed, Dec 16, 2026, 14:00–18:00" },
           note: { ko: "48 V 버스 컨버터(DCX · GaN) · 다상 벅 VRM · TLVR · 수직 전력 공급(VPD) · 집적 전압 레귤레이터(IVR) · 연구 동향", en: "48 V bus converters (DCX, GaN) · multiphase buck VRM · TLVR · vertical power delivery (VPD) · integrated voltage regulators (IVR) · research outlook" } },
       ] },
-    { year: "2026",
+    { year: "2026", kind: "hands",
       title: { ko: "Lab-Volt를 활용한 동기발전기 및 유도전동기 실습(지원 : 초광역 성장엔진 인재육성사업)", en: "Hands-on Training on Synchronous Generators and Induction Motors with Lab-Volt (Supported by the Mega-Regional Growth Engine Talent Development Project)" },
       people: [
         { ko: "강사 : (주)에스알이엔지 이용식 연구소장 / 새한테크놀로지(주) 정창호 부장", en: "Instructors: Yong-Sik Lee, Director of R&D Center, SRENG Co., Ltd. / Chang-Ho Jeong, General Manager, Saehan Technology Co., Ltd." },
@@ -216,7 +216,7 @@ window.LAB = {
         { ko: "1차", en: "Session 1", date: { ko: "2026.12.04(금) 11:00 ~ 15:00", en: "Fri, Dec 4, 2026, 11:00–15:00" } },
         { ko: "2차", en: "Session 2", date: { ko: "2026.12.11(금) 11:00 ~ 15:00", en: "Fri, Dec 11, 2026, 11:00–15:00" } },
       ] },
-    { year: "2026",
+    { year: "2026", kind: "sw",
       title: { ko: "자기장 해석 프로그램을 이용한 에너지변환기기 교육 (지원:앵커사업)", en: "Energy Conversion Machines Training with Magnetic Field Analysis Software (Supported by the ANCHOR Project)" },
       people: [
         { ko: "강사 : 순천제일대학교 박용운 교수", en: "Instructor: Prof. Young-Un Park, Suncheon Jeil College" },
