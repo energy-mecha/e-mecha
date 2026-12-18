@@ -9,6 +9,8 @@
 /* 구성원 정보에 반복해서 쓰는 값 */
 const SCNU_EE = { ko: "국립순천대학교 전기공학과", en: "Electrical Engineering, Sunchon National University" };
 const SCNU_EE_STUDENT = { ko: "재학 : 국립순천대학교 전기공학과", en: "Electrical Engineering, Sunchon National University" };
+const CNU_JEONG = { ko: "전남대학교 수학과 · 통계학과", en: "Mathematics · Statistics, Chonnam National University" };
+const SCNU_JEONG = { ko: "국립순천대학교 수학교육(학)과", en: "Mathematics Education, Sunchon National University" };
 const EDU = (ko, en, school) => ({ ko: `${ko} : ${school.ko}`, en: `${en}, ${school.en}`, deg: { ko, en }, school });
 const POS = {
   phd: { ko: "박사과정", en: "Ph.D. Student" },
@@ -131,7 +133,8 @@ window.LAB = {
       work: { ko: "국립강원대학교 전기공학과 교수 (2025년 ~ 현재)", en: "Professor, Electrical Engineering, Kangwon National University (2025–present)" }, badge: "professor",
       topic: { ko: "신재생에너지, 전력전자, 에너지변환기기", en: "Renewable energy, power electronics, energy conversion devices" } },
     { year: 2025, name: { ko: "정수연", en: "Su-Youn Jeong" }, pos: { ko: "스마트에너지연구소 연구교수 (2024 ~ 2025)", en: "Research Professor, Smart Energy Research Institute (2024–2025)" }, photo: "assets/img/members/jeong-suyoun.jpg",
-      edu: [EDU("교육학박사", "Ed.D.", { ko: "국립순천대학교 수학교육학과", en: "Mathematics Education, Sunchon National University" })],
+      edu: [EDU("이학사", "B.S.", CNU_JEONG), EDU("이학석사", "M.S.", CNU_JEONG),
+        EDU("교육학석사", "M.Ed.", SCNU_JEONG), EDU("교육학박사", "Ed.D.", SCNU_JEONG)],
       topic: { ko: "수학교육, 공학교육, 산학교육", en: "Mathematics education, engineering education, industry-academia education" } },
     { year: 2023, name: { ko: "소재현", en: "Jae-hyeon So" }, pos: { ko: "박사수료 · 2023년", en: "Ph.D. Coursework Completed · 2023" }, photo: "assets/img/members/so-jaehyeon.jpg",
       edu: [EDU("공학사", "B.S.", SCNU_EE), EDU("공학박사수료", "Ph.D. coursework", SCNU_EE)],
