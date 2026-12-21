@@ -101,6 +101,9 @@ html[data-lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .author__urls a { color: var(--ink); border: 0; }
 .author__urls a:hover { color: var(--accent); text-decoration: underline; }
 .author__urls svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
+.author__urls svg.ico-orcid { color: #a6ce39; }
+.author__urls svg.ico-linkedin { color: #0a66c2; }
+.author__urls svg.ico-github { color: var(--ink); }
 .ico-scnu { width: 15px; height: 15px; flex: none; background: var(--accent);
   -webkit-mask: url(../img/emblem.png) center / contain no-repeat; mask: url(../img/emblem.png) center / contain no-repeat; }
 .sidebar .side-ctas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
