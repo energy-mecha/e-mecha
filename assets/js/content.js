@@ -39,6 +39,9 @@ window.LAB = {
 
   links: [
     { label: { ko: "국립순천대학교", en: "Sunchon National University" }, url: "https://www.scnu.ac.kr", icon: "scnu" },
+    { label: { ko: "ORCID", en: "ORCID" }, url: "https://orcid.org/0000-0003-1575-9231" },
+    { label: { ko: "LinkedIn", en: "LinkedIn" }, url: "https://www.linkedin.com/in/%EB%8C%80%EA%B2%BD-%EA%B9%80-232382390/" },
+    { label: { ko: "GitHub", en: "GitHub" }, url: "https://github.com/energy-mecha" },
   ],
 
   /* ---------------- 지도교수 ---------------- */
