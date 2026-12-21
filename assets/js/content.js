@@ -114,6 +114,12 @@ window.LAB = {
       { name: { ko: "김민준", en: "Min-Jun Kim" }, pos: POS.ug, photo: "assets/img/members/kim-minjun.jpg", edu: [SCNU_EE_STUDENT], topic: TOPIC.pe },
       { name: { ko: "서민재", en: "Min-Jae Seo" }, pos: POS.ug, photo: "assets/img/members/seo-minjae.jpg", edu: [SCNU_EE_STUDENT], topic: TOPIC.pe },
       { name: { ko: "김준헌", en: "Jun-Heon Kim" }, pos: POS.ug, photo: "assets/img/members/kim-junheon.jpg", edu: [SCNU_EE_STUDENT], topic: TOPIC.pe },
+      { name: { ko: "황지현", en: "Ji-Hyeon Hwang" }, pos: POS.ug, photo: "assets/img/members/hwang-jihyeon.jpg", edu: [SCNU_EE_STUDENT] },
+      { name: { ko: "서정재", en: "Jeong-Jae Seo" }, pos: POS.ug, photo: "assets/img/members/seo-jeongjae.jpg", edu: [SCNU_EE_STUDENT] },
+      { name: { ko: "양현서", en: "Hyeon-Seo Yang" }, pos: POS.ug, photo: "assets/img/members/yang-hyeonseo.jpg", edu: [SCNU_EE_STUDENT] },
+      { name: { ko: "장준형", en: "Jun-Hyung Jang" }, pos: POS.ug, photo: "assets/img/members/jang-junhyung.jpg", edu: [SCNU_EE_STUDENT], work: { ko: "캡스톤디자인 참여 (2026.12.21 ~ 2027.02.28)", en: "Capstone design (Dec 21, 2026 – Feb 28, 2027)" } },
+      { name: { ko: "고동준", en: "Dong-Jun Ko" }, pos: POS.ug, photo: "assets/img/members/ko-dongjun.jpg", edu: [SCNU_EE_STUDENT], work: { ko: "연구실 인턴 (2026.12.21 ~ 2027.02.28)", en: "Lab intern (Dec 21, 2026 – Feb 28, 2027)" } },
+      { name: { ko: "조호성", en: "Ho-Seong Jo" }, pos: POS.ug, photo: "assets/img/members/jo-hoseong.jpg", edu: [SCNU_EE_STUDENT], work: { ko: "연구실 인턴 (2026.12.21 ~ 2027.02.28)", en: "Lab intern (Dec 21, 2026 – Feb 28, 2027)" } },
     ],
   },
 
