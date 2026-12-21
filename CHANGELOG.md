@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.110 | 2026-12-21 | 네이버 서치어드바이저 소유 확인 파일(naver4f302c148959febc2b09972a9656a856.html) 추가 |
 | v1.109 | 2026-12-21 | Google Search Console 소유 확인 파일(google1e46ef45bf55e028.html) 추가 |
 | v1.108 | 2026-12-21 | 홈(index.html)에 Google Search Console 소유 확인 메타 태그 추가 |
 | v1.107 | 2026-12-21 | 검색 노출(SEO): sitemap.xml · robots.txt 추가, 전 페이지 canonical · Open Graph 태그와 누락된 페이지 설명(description) 추가 |
