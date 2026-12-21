@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.104 | 2026-12-21 | 사이드바 버튼(Join the Lab · Lab Book · Technology Portfolio)을 검은 바탕 → 하얀 바탕 · 빨간 글씨 · 연한 테두리로 변경(마우스를 올리거나 현재 페이지면 빨간 바탕) |
 | v1.103 | 2026-12-21 | 사이드바 ORCID · LinkedIn · GitHub 링크 앞 아이콘을 각 서비스 로고(브랜드 색)로 교체(main.js ICON · style.css) |
 | v1.102 | 2026-12-21 | 사이드바 · 푸터 링크에 교수 ORCID(0000-0003-1575-9231) · LinkedIn · 연구실 GitHub(energy-mecha) 추가 |
 | v1.101 | 2026-12-21 | Teaching 비교과과정의 예정(Upcoming) · 종료(Completed) 상태 뱃지 삭제(main.js exStatus · CSS .ex-st 제거) — 분류 뱃지(특강 · 단기특화 등)는 유지 |

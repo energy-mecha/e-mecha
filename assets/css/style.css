@@ -107,8 +107,8 @@ html[data-lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .ico-scnu { width: 15px; height: 15px; flex: none; background: var(--accent);
   -webkit-mask: url(../img/emblem.png) center / contain no-repeat; mask: url(../img/emblem.png) center / contain no-repeat; }
 .sidebar .side-ctas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.sidebar .side-cta { display: inline-block;background: var(--ink); color: var(--accent-2); font: 700 13px var(--font-head); padding: 7px 14px; border-radius: 6px; }
-.sidebar .side-cta:hover { background: var(--accent); color: #fff; }
+.sidebar .side-cta { display: inline-block; background: #fff; color: var(--accent); border: 1px solid var(--line-2); font: 700 13px var(--font-head); padding: 6px 13px; border-radius: 6px; }
+.sidebar .side-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ---------- page title (sub pages) ---------- */
 .page-banner { margin-bottom: 8px; }
@@ -514,7 +514,7 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .book-head h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; margin: 0; line-height: 1.15; }
 .book-head a { font: 700 13px var(--font-head); color: var(--accent); white-space: nowrap; }
 .book-frame { display: block; width: 100%; height: calc(100vh - 170px); min-height: 560px; border: 1px solid var(--line); border-radius: var(--radius); background: #e9dcc4; }
-.sidebar .side-cta.active { background: var(--accent); color: #fff; }
+.sidebar .side-cta.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ---------- Co-Research (home) ---------- */
 #co-research-section { scroll-margin-top: 80px; }
