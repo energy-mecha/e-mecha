@@ -8,6 +8,7 @@
 
 | 버전 | 게시일 | 주요 변경 |
 |---|---|---|
+| v1.108 | 2026-12-21 | 홈(index.html)에 Google Search Console 소유 확인 메타 태그 추가 |
 | v1.107 | 2026-12-21 | 검색 노출(SEO): sitemap.xml · robots.txt 추가, 전 페이지 canonical · Open Graph 태그와 누락된 페이지 설명(description) 추가 |
 | v1.106 | 2026-12-21 | Lab Book 연구실 소개 · 학생 모집 문구의 연구 분야를 「전력전자 · 전기기기 · 신재생에너지」 → 「에너지메카트로닉스」로 수정(영문 함께) |
 | v1.105 | 2026-12-21 | 홈 About the Lab 첫 문장의 연구 분야를 「전력전자 · 전기기기 · 신재생에너지」 → 「에너지메카트로닉스」로 수정(영문 「energy mechatronics」 함께) |
