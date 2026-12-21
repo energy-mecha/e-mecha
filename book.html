@@ -62,7 +62,7 @@ S.push({ t: ["연구실 소개", "About the lab"],
     body: '<ul class="pts">' +
       '<li>' + bi("국립순천대학교 전기공학과 · 스마트에너지연구소", "Dept. of Electrical Engineering · Smart Energy Research Institute, SCNU") + '</li>' +
       '<li>' + bi("지도교수 김대경 (IEEE Senior Member)", "Led by Prof. Dae-kyong Kim (IEEE Senior Member)") + '</li>' +
-      '<li>' + bi("전력전자 · 전기기기 · 신재생에너지", "Power electronics · electric machines · renewables") + '</li></ul>',
+      '<li>' + bi("에너지메카트로닉스", "Energy mechatronics") + '</li></ul>',
     flap: flap("연구실 출신 교수와 창업자는 몇 명일까요?", "How many professors and founders has the lab produced?",
       "교수 <b>" + nProf + "명</b>, 창업 <b>" + nStart + "명</b> — ㈜에니트(2018), ㈜티엠씨솔루션즈(2022)를 연구실 출신이 세웠습니다.",
       "<b>" + nProf + " professors</b> and <b>" + nStart + " founders</b> — alumni started ENIT Co. (2018) and TMC Solutions (2022)."),
@@ -447,8 +447,8 @@ S.push({ t: ["소식 · 함께하기", "News & join us"],
       .map(function(a){ return '<a href="' + a[0] + '">' + bi(a[1], a[2]) + '<small>' + bi(a[3], a[4]) + '</small></a>'; }).join("");
     return '<div class="pg"><div class="kicker">' + bi("함께하기", "Join us") + '</div>' +
       '<h2 class="ttl">' + bi("다음 장은 당신이 씁니다", "The next chapter is yours") + '</h2>' +
-      '<p>' + bi("전력전자 · 전기기기 · 신재생에너지에 관심 있는 대학원생(석사·박사)과 학부연구생을 기다립니다. 간단한 자기소개와 관심 분야를 적어 연락 주세요. 연구실 방문도 환영합니다.",
-        "We welcome graduate (M.S./Ph.D.) and undergraduate researchers interested in power electronics, electric machines and renewable energy. Send a short introduction and your interests — lab visits are always welcome.") + '</p>' +
+      '<p>' + bi("에너지메카트로닉스에 관심 있는 대학원생(석사·박사)과 학부연구생을 기다립니다. 간단한 자기소개와 관심 분야를 적어 연락 주세요. 연구실 방문도 환영합니다.",
+        "We welcome graduate (M.S./Ph.D.) and undergraduate researchers interested in energy mechatronics. Send a short introduction and your interests — lab visits are always welcome.") + '</p>' +
       (c.email ? '<p style="font:700 15px var(--head)">✉ <a href="mailto:' + c.email + '" style="color:var(--crimson)">' + c.email + '</a>' + (c.phone ? ' &nbsp;·&nbsp; ☎ ' + c.phone : "") + '</p>' : "") +
       '<div class="links">' + lk + '</div>' +
       '<div class="note" style="text-align:right">' + bi("— 끝, 그리고 시작", "— the end, and a beginning") + '</div></div>'; }
