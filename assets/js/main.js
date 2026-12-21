@@ -344,18 +344,12 @@ function mergeEdu(list) {
     /* 비교과과정: 연도별(최신 연도 먼저) → 프로그램 → 차시별 교재 링크 */
     const ex = $("#extracurricular");
     const EX_KIND = { lecture: ["📢", "특강", "Lecture"], camp: ["🏕️", "단기특화", "Boot Camp"], hands: ["⚡", "실습", "Hands-on"], sw: ["🧲", "해석 교육", "Simulation"] };
-    // 상태 뱃지: 과정 일정(date)의 가장 늦은 날짜로 예정/종료 자동 판정 (날짜가 없으면 표시 안 함)
-    const exStatus = (p) => {
-      const ds = (p.items || []).map((it) => it.date && /(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(it.date.ko)).filter(Boolean).map((m) => new Date(+m[1], m[2] - 1, +m[3], 23, 59));
-      if (!ds.length) return "";
-      return new Date() > Math.max(...ds) ? `<span class="ex-st done">${bi("종료", "Completed")}</span>` : `<span class="ex-st">${bi("예정", "Upcoming")}</span>`;
-    };
     if (ex) {
       const progs = (L.extracurricular || []).slice().sort((a, b) => String(b.year).localeCompare(String(a.year)));
       const years = [...new Set(progs.map((p) => p.year))];
       ex.innerHTML = years.map((y) => `<div class="year-group"><h3>${esc(y)}</h3>
         ${progs.filter((p) => p.year === y).map((p) => `<div class="ex-prog">
-          <div class="ex-tags">${EX_KIND[p.kind] ? `<span class="ex-kind k-${p.kind}"><i aria-hidden="true">${EX_KIND[p.kind][0]}</i>${bi(EX_KIND[p.kind][1], EX_KIND[p.kind][2])}</span>` : ""}${exStatus(p)}</div>
+          <div class="ex-tags">${EX_KIND[p.kind] ? `<span class="ex-kind k-${p.kind}"><i aria-hidden="true">${EX_KIND[p.kind][0]}</i>${bi(EX_KIND[p.kind][1], EX_KIND[p.kind][2])}</span>` : ""}</div>
           <h4>${T(p.title)}</h4>
           ${(p.people || []).length ? `<p class="ex-people">${p.people.map((x) => `<span>${T(x)}</span>`).join("")}</p>` : ""}
           ${p.file ? `<a class="more-link" href="${esc(p.file)}" target="_blank" rel="noopener">${bi("교육계획 보기 (PDF)", "Course plan (PDF)")}</a>` : ""}

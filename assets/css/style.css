@@ -191,10 +191,8 @@ a.card, a.card:hover { color: inherit; }
 .ex-prog { margin: 10px 0 8px; }
 .ex-prog h4 { font-size: 17px; margin: 0 0 6px; }
 .ex-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
-.ex-kind, .ex-st { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font: 700 12px var(--font-head); color: var(--ink); white-space: nowrap; }
+.ex-kind { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font: 700 12px var(--font-head); color: var(--ink); white-space: nowrap; }
 .ex-kind i { font-style: normal; font-size: 13px; line-height: 1; }
-.ex-st { color: var(--accent); border-color: var(--accent); }
-.ex-st.done { color: var(--muted); border-color: var(--line-2); }
 .ex-people { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .ex-list { list-style: none; counter-reset: ex; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .ex-list li { counter-increment: ex; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 12px 0 12px 40px; border-bottom: 1px solid var(--line); }
