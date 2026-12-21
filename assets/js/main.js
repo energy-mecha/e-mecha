@@ -404,7 +404,7 @@ function mergeEdu(list) {
       const list = items.map((g, i) => ({ g, i })).filter(({ g }) => (cat === "all" || g.cat === cat) && (yr === "all" || g.d.startsWith(yr)) && txt(g).includes(q));
       grid.innerHTML = list.map(({ g, i }) => `
         <article class="gal-card" data-i="${i}" tabindex="0">
-          <div class="gal-media"><div class="gal-track">${g.img.map((f) => `<div class="gal-slide" style="background-image:url('${src(f)}')"></div>`).join("")}</div></div>
+          <div class="gal-media"><div class="gal-track">${g.img.map((f) => `<div class="gal-slide" style="background-image:url('${src(f)}')${(g.fit || []).includes(f) ? ";background-size:contain;background-repeat:no-repeat" : ""}"></div>`).join("")}</div></div>
           <span class="gal-badge">${g.img.length} Photo${g.img.length > 1 ? "s" : ""}</span>
           ${g.img.length > 1 ? `<button type="button" class="gal-arrow prev" aria-label="Prev">‹</button><button type="button" class="gal-arrow next" aria-label="Next">›</button><div class="gal-dots">${g.img.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>` : ""}
           <div class="gal-ov"><span class="gal-pill">${bi(CAT[g.cat][0], CAT[g.cat][1])}</span><h3>${T(g.title)}</h3><p>${T(g.desc)}</p>
