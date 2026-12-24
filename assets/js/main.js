@@ -169,9 +169,6 @@ function mergeEdu(list) {
   </div>`;
   document.body.append(footer);
 
-  // data-rate 가 있는 동영상은 그 배속으로 재생
-  document.querySelectorAll("video[data-rate]").forEach((v) => { v.defaultPlaybackRate = v.playbackRate = +v.dataset.rate; });
-
   /* 확대 창은 왼쪽 사이드바 · 상단 메뉴를 가리지 않고 본문 영역 위에만 띄움 (좁은 화면에서는 전체 화면) */
   const placeOver = (el) => {
     const sb = $(".sidebar");
