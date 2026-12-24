@@ -439,7 +439,7 @@ function mergeEdu(list) {
     const openM = (g, k) => {
       cur = g; ck = k;
       md.querySelector(".gal-m-cat").innerHTML = bi(CAT[g.cat][0], CAT[g.cat][1]);
-      md.querySelector("h2").innerHTML = T(g.title); md.querySelector(".gal-m-desc").innerHTML = T(g.desc);
+      md.querySelector("h2").innerHTML = T(g.title); md.querySelector(".gal-m-desc").innerHTML = T(g.desc) + (g.link ? ` <a href="${esc(g.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${bi("기사 보기", "Read the article")} ↗</a>` : "");
       md.querySelector(".gal-m-date").textContent = g.d.replaceAll("-", ".");
       md.querySelectorAll(".gal-m-media .gal-arrow").forEach((b) => (b.hidden = g.img.length < 2));
       placeOver(md);
