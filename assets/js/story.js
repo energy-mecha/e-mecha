@@ -479,7 +479,7 @@ let W, H, narrow, cur = "hero", sy = scrollY;
 const layout = () => {
   W = stage.clientWidth; H = stage.clientHeight; narrow = W <= 820;
   renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 1.5 : 1.75)); renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.fov = narrow ? 60 : W / H < 1.4 ? 42 : 35;
+  camera.aspect = W / H; camera.fov = narrow ? 60 : Math.max(35, 2 * THREE.MathUtils.radToDeg(Math.atan(0.504 / (W / H)))); // 16:10보다 좁은 창에서는 가로 폭이 같게 보이도록 시야를 넓힘
   if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
   camera.updateProjectionMatrix();
   for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
