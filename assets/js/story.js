@@ -373,14 +373,22 @@ const shell = gloss(0xe6e3dc, 0.38, 0.12), glass = gloss(0x0d0d0e, 0.16, 0.2), c
 loft([[0, -45], ...span(-45, -25, 8, (y) => [Rb(y), y]), ...span(-20, 149, 24, (y) => [Rb(y), y])], shell);
 loft([[0, -40], [Rb(-40) - 5, -40], ...span(-25, 149, 8, (y) => [Rb(y) - 5, y])], inner);
 loft([[139, 148.5], [140.6, 149.5], [140.6, 153], [139, 154]], chrome);
-loft(span(Math.PI / 2, 0, 40, lidRow()), shell); loft([[133, 159], [0, 159]], inner);
+const lid0 = ih.children.length; // 여기부터 손잡이까지가 뚜껑
+loft(span(Math.PI / 2, 0, 40, lidRow()), shell); loft([[139, 154], [133, 159], [0, 159]], inner);
 loft(span(0.98, 0, 20, lidRow(0.7)), glass); loft([[116.2, lidY(0.832) + 0.2], [115.4, lidY(0.827) + 1.6], [113.6, lidY(0.818) + 1]], chrome);
-for (const x of [-88, 88]) for (const z of [-88, 88]) add(ih, new THREE.CylinderGeometry(11, 9, 5, 20), inner, x, -47, z);
 { // 뚜껑 손잡이 · 증기 배출구
   const h = new THREE.CatmullRomCurve3([[-62, 197, 44], [-50, 211, 46], [0, 215, 48], [50, 211, 46], [62, 197, 44]].map((q) => new THREE.Vector3(...q)));
   add(ih, new THREE.TubeGeometry(h, 40, 7.5, 14), chrome); add(ih, new THREE.TubeGeometry(h, 40, 7.9, 14).scale(0.8, 1, 1).translate(0, 0.8, 0.4), glass);
   add(ih, new THREE.CylinderGeometry(24, 27, 9, 40), glass, 0, 202, -62); add(ih, new THREE.CylinderGeometry(24.6, 24.6, 1.6, 40), chrome, 0, 206, -62);
-  add(ih, new THREE.CylinderGeometry(10, 12, 13, 28), chrome, 0, 211, -62); add(ih, new THREE.SphereGeometry(4, 16, 10), M.red, 0, 218, -62);
+  add(ih, new THREE.CylinderGeometry(10, 12, 13, 28), chrome, 0, 211, -62); add(ih, new THREE.SphereGeometry(4, 16, 10), cutM(0xb3121b, 0.45, 0.1), 0, 218, -62);
+}
+const lid = new THREE.Group(); lid.position.set(0, 152, -132);
+for (const o of ih.children.slice(lid0)) { o.position.sub(lid.position); lid.add(o); }
+ih.add(lid);
+for (const x of [-88, 88]) for (const z of [-88, 88]) add(ih, new THREE.CylinderGeometry(11, 9, 5, 20), inner, x, -47, z);
+{ // 솥 둘레 윗면
+  const g = new THREE.Shape(span(0, 2 * Math.PI, 96, (a) => new THREE.Vector2(...skin(a, 138)))); g.holes.push(new THREE.Path().absarc(0, 0, 108, 0, 2 * Math.PI, true));
+  add(ih, new THREE.ShapeGeometry(g, 64).rotateX(-Math.PI / 2), glass, 0, 146, 0);
 }
 // 앞면 조작부: 검은 유리 + LCD + 버튼 + 연구실 로고
 const paint = (w, h, draw) => { const t = canvasTex(w, h, draw), m = gloss(0xffffff, 0.2, 0); m.map = t; m.transparent = true; return m; };
@@ -404,7 +412,28 @@ const ihWire = [...Array.from({ length: 9 }, (_, i) => [25 + i * 3.7, -9]), ...A
 const ihCu = cutM(0xc8743a, 0.32, 0.9);
 for (const [r, y] of ihWire) add(ih, new THREE.TorusGeometry(r, 1.35, 8, 80).rotateX(Math.PI / 2), ihCu, 0, y, 0);
 const mfcs = [Math.PI, Math.PI / 3, -Math.PI / 3].map((a) => { const g = group(ih); g.rotation.y = a; return box(g, 44, 7, 14, cutM(0x55545a, 0.7, 0.1), 41, -17, 0); });
-const surf = add(ih, new THREE.CircleGeometry(103.5, 64).rotateX(-Math.PI / 2), cutM(0xcfdfe4, 0.2, 0), 0, 100, 0); surf.castShadow = false;
+const surf = add(ih, new THREE.RingGeometry(0.01, 103.5, 72, 26).rotateX(-Math.PI / 2), cutM(0xcfdfe4, 0.2, 0), 0, 100, 0); surf.castShadow = false;
+// 끓는 모습: 가운데가 솟고 거품과 쌀알이 가장자리로 밀려남 (개념도)
+const boilY = (x, z, t, b) => { const q = Math.hypot(x, z); return b * (1 - (q / 104) ** 4) * (10 * Math.exp(-((q / 34) ** 2)) * (1 + 0.3 * Math.sin(t * 5)) + 2.2 * Math.sin(q * 0.2 - t * 7) + 2.6 * Math.sin(x * 0.19 + t * 5) * Math.sin(z * 0.17 - t * 4.3)); };
+const inst = (geo, m, n) => { const o = new THREE.InstancedMesh(geo, m, n); o.frustumCulled = false; ih.add(o); return o; };
+const bubbles = inst(new THREE.SphereGeometry(1, 14, 10), cutM(0xfffaf0, 0.04, 0, { transparent: true, opacity: 0.42, depthWrite: false, envMapIntensity: 2.4 }), 420);
+const floats = inst(new THREE.SphereGeometry(1, 8, 6).scale(3.6, 1.4, 1.5), cutM(0xf6f1e2, 0.5, 0), 110);
+const drift = Array.from({ length: 420 }, () => [rnd(), rnd() * 6.283, rnd(), 0.35 + rnd() * 0.5]);
+const puffT = canvasTex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,.8)"); q.addColorStop(0.5, "rgba(255,255,255,.25)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+const steam = Array.from({ length: 24 }, () => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false, opacity: 0 })); ih.add(o); return o; });
+const im = new THREE.Object3D(), milk = [new THREE.Color(0xcfdfe4), new THREE.Color(0xb9ab8a)];
+const boil = (t, b, open) => {
+  const P = surf.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, boilY(P.getX(i), P.getZ(i), t, b));
+  P.needsUpdate = true; surf.geometry.computeVertexNormals(); surf.material.color.lerpColors(...milk, b);
+  drift.forEach(([a, f, c, w], i) => {
+    const k = (t * w + a) % 1, q = Math.min(98, 74 * Math.sqrt((i * 0.618) % 1) + 34 * k), x = q * Math.sin(f), z = q * Math.cos(f), y = 100 + boilY(x, z, t, b);
+    im.rotation.set(0, 0, 0); im.position.set(x, y, z); im.scale.setScalar(b * (1.4 + 5.6 * c * c * a + 1.6 * a) * (k > 0.93 ? 0.001 : Math.min(1, k * 3))).multiply(v3.set(1, 0.7, 1)); im.updateMatrix(); bubbles.setMatrixAt(i, im.matrix);
+    if (i < floats.count) { const k2 = (t * w * 0.45 + c) % 1, q2 = 10 + 88 * k2, g = f + 2.4; im.position.set(q2 * Math.sin(g), 0, q2 * Math.cos(g)); im.position.y = 100.6 + boilY(im.position.x, im.position.z, t, b); im.rotation.y = g + a * 6; im.scale.setScalar(Math.max(0.001, b * Math.min(1, k2 * 5, (1 - k2) * 5))); im.updateMatrix(); floats.setMatrixAt(i, im.matrix); }
+  });
+  bubbles.instanceMatrix.needsUpdate = floats.instanceMatrix.needsUpdate = true;
+  steam.forEach((o, i) => { const [a, f, c, w] = drift[i], k = (t * w * 0.35 + i / 24) % 1, q = 70 * Math.sqrt(c); o.visible = open > 0; o.position.set(q * Math.sin(f) + 26 * Math.sin(t * 0.6 + a * 6) * k, 108 + 210 * k, q * Math.cos(f) - 40 * k); o.scale.setScalar(55 + 120 * k); o.material.opacity = open * 0.3 * Math.sin(k * Math.PI); });
+};
+const v3 = new THREE.Vector3();
 const ihMat = new THREE.ShaderMaterial({
   uniforms: { cut: { value: 144 }, em: { value: 0 }, heat: { value: 0 }, conv: { value: 0 }, t: { value: 0 }, wire: { value: ihWire.map(([a, b]) => new THREE.Vector2(a, b)) } },
   transparent: true, vertexShader: "varying vec2 p;void main(){p=position.xy+vec2(0.,80.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -421,8 +450,8 @@ const ihMat = new THREE.ShaderMaterial({
       bool o=y>0.&&y<145.&&r<R(y,29.,55.),n=y>5.&&r<R(y,24.,50.);
       if(o&&!n){float g=exp(-pow((r-45.)/21.,2.))*step(y,12.)+.42*exp(-pow(length(q-vec2(94.,8.))/15.,2.))+.08;c=hot(g*heat);}
       else if(o){if(y>100.)discard;
-        float d=min(y-5.,R(y,24.,50.)-r),h=.9*exp(-d/9.)*(1.-.7*smoothstep(60.,95.,r))+.8*conv*(1.-smoothstep(12.,mix(56.,34.,clamp(y/60.,0.,1.)),r+4.*sin(y*.09-t*2.)));
-        c=mix(vec3(.05,.17,.30),vec3(.96,.55,.22),clamp(h*heat,0.,.85))+.05*conv*heat;}
+        float d=min(y-5.,R(y,24.,50.)-r),h=.9*heat*exp(-d/9.)*(1.-.7*smoothstep(60.,95.,r))+.8*conv*(1.-smoothstep(12.,mix(56.,34.,clamp(y/60.,0.,1.)),r+4.*sin(y*.09-t*2.)));
+        c=mix(vec3(.05,.17,.30),vec3(.96,.55,.22),clamp(h,0.,.85))+.05*conv*heat;}
       else{float dw=1e3,A=0.;for(int i=0;i<17;i++){vec2 w=wire[i];dw=min(dw,length(q-w));
           vec2 m=i<9?vec2(w.x,-w.y):w+2.*(9.)*normalize(vec2(80.,55.)-w);A+=log(length(q-m)/max(length(q-w),1.));}
         if(dw<1.35)c=vec3(.95,.55,.25);
@@ -435,6 +464,9 @@ const ihMat = new THREE.ShaderMaterial({
   }`,
 });
 const ihCap = new THREE.Mesh(new THREE.PlaneGeometry(290, 270), ihMat); ihCap.position.y = 80; ih.add(ihCap);
+// 분리해서 보여줄 단면 세 장: 뒤에서부터 전자장, 열, 대류. 흐름 선이 셋을 이음
+const SD = 185, split = [-1, 0, 1].map((k) => { const o = new THREE.Mesh(ihCap.geometry, ihMat.clone()); o.position.y = 80; o.userData.k = k; ih.add(o); return o; });
+const links = [-45, 45].map((x) => tube(ih, [[x, 4, -SD], [x, 4, 0], [x, 4, SD]], 2, 7, 40));
 // 쌀알: 가마솥처럼 가운데로 올라와 벽을 따라 내려가는 순환 (단면 바로 앞에 표시)
 const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6).scale(2.6, 1.05, 1.05), mat(0xf6f1e2, 0.5), 150), grainP = Array.from({ length: 150 }, () => [Math.sqrt(rnd()) * 0.92 + 0.08, rnd() * 6.283, 0.8 + rnd() * 0.4]);
 grains.frustumCulled = false; ih.add(grains);
@@ -457,11 +489,15 @@ label(stator, [-3.2, 3.4, 1.5], "고정자와 권선", "Stator and windings", in
 label(rotor, [0, 2.8, 1.3], "회전자와 영구자석", "Rotor and magnets", inS("motor", 0.5, 0.7));
 label(mo, [0, -4.5, 1.6], "자속 분포 개념도", "Flux illustration", inS("motor", 0.84, 1.01));
 
-label(ih, [104, 14, 0], "IH 코일", "IH coil", inS("ih", 0.34, 1.01));
-label(ih, [-41, -30, 0], "페라이트", "Ferrite", inS("ih", 0.34, 1.01));
-label(ih, [-104, -28, 0], "전자장", "Magnetic field", inS("ih", 0.42, 1.01));
-label(ih, [0, -2, 0], "열", "Heat", inS("ih", 0.56, 1.01));
-label(ih, [0, 112, 0], "대류", "Convection", inS("ih", 0.7, 1.01));
+label(ih, [104, 14, 0], "IH 코일", "IH coil", inS("ih", 0.14, 0.37));
+label(ih, [-41, -30, 0], "페라이트", "Ferrite", inS("ih", 0.14, 0.37));
+label(ih, [-104, -28, 0], "전자장", "Magnetic field", inS("ih", 0.17, 0.37));
+label(ih, [0, -2, 0], "열", "Heat", inS("ih", 0.23, 0.37));
+label(ih, [0, 112, 0], "대류", "Convection", inS("ih", 0.29, 0.37));
+label(split[0], [0, 136, 0], "전자장", "Magnetic field", inS("ih", 0.43, 0.61));
+label(split[1], [0, 136, 0], "열", "Heat", inS("ih", 0.43, 0.61));
+label(split[2], [0, 136, 0], "대류", "Convection", inS("ih", 0.43, 0.61));
+label(ih, [0, -66, 0], "전자장-열-대류 연동해석", "Coupled field-heat-flow analysis", inS("ih", 0.66, 0.77), true);
 
 /* ---------- 카메라 경로: [구간, 구간 안 위치, 카메라, 바라보는 점] ---------- */
 const at = (k, p) => [X[k] + p[0], p[1], p[2]];
@@ -471,8 +507,11 @@ const keys = [
   ["dc", 0, "dc", [-10, 5.5, 20], [0, 3.4, 0]], ["dc", 0.28, "dc", [-3, 4.6, 12], [0, 3.6, 1.5]], ["dc", 0.62, "dc", [-4.6, 9.4, 16.6], [0.2, 4.7, 6]], ["dc", 1, "dc", [3.6, 8.8, 17], [0.2, 4.7, 6]],
   ["uam", 0, "uam", [-26, 12, 31], [-2, 1, -2]], ["uam", 0.45, "uam", [-19, 7, 21], [-7, 2, 0]], ["uam", 1, "uam", [6, 9, 27], [3, 1.6, -3]],
   ["motor", 0, "motor", [0, 5.2, 21], [0, 4.9, 0]], ["motor", 0.18, "motor", [0, 5.2, 18.5], [0, 4.9, 0]], ["motor", 0.58, "motor", [12, 8.4, 17], [0, 4.6, 1.6]], ["motor", 0.84, "motor", [2.5, 5.8, 18.5], [0, 4.8, 0]], ["motor", 1, "motor", [-1.5, 5.4, 18.5], [0, 4.8, 0]],
-  ["ih", 0, "ih", [-9, 13, 25.5], [0.7, 4.9, 0]], ["ih", 0.35, "ih", [-6, 7.5, 21.5], [0.4, 4.6, 0]], ["ih", 0.7, "ih", [0.6, 6, 21.5], [0.6, 4.7, 0]], ["ih", 1, "ih", [2.6, 6.2, 21.5], [0.6, 4.7, 0]],
+  ["ih", 0, "ih", [-9, 13, 25.5], [0.7, 4.9, 0]], ["ih", 0.14, "ih", [-6, 7.5, 23], [0.4, 5, 0]], ["ih", 0.35, "ih", [0.6, 6, 23], [0.6, 5, 0]],
+  ["ih", 0.47, "ih", [-34, 12.5, 25], [0.4, 5, 0]], ["ih", 0.58, "ih", [-32, 13.5, 27], [0.4, 5, 0]], ["ih", 0.68, "ih", [1, 6.4, 23], [0.6, 5.2, 0]], ["ih", 0.77, "ih", [2.6, 7.5, 23], [0.6, 5.2, 0]],
+  ["ih", 0.9, "ih", [-3.4, 26, 13.6], [0.1, 6.6, -0.4]], ["ih", 1, "ih", [2, 25, 13], [0.1, 6.6, -0.4]],
 ].map(([s, a, k, c, t]) => ({ s, a, c: new THREE.Vector3(...at(k, c)), t: new THREE.Vector3(...at(k, t)) }));
+for (const k of keys) k.d = k.c.clone().sub(k.t), k.y0 = k.t.y;
 
 const stage = $(".st-stage"), story = $("#story"), secs = [...story.querySelectorAll("section")];
 let W, H, narrow, cur = "hero", sy = scrollY;
@@ -483,7 +522,7 @@ const layout = () => {
   if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
   camera.updateProjectionMatrix();
   for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
-  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.c.z = narrow ? 27 : 23; k.t.y = narrow ? 3.7 : 5; } }
+  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.t.y = k.y0 - (narrow ? 1.3 : 0); k.c.copy(k.d).multiplyScalar(narrow ? 1.2 : 1).add(k.t); } }
 };
 addEventListener("resize", layout); layout();
 
@@ -539,11 +578,15 @@ const frame = () => {
     paperMat.opacity = 1 - ramp(p, 0.2, 0.32); paperLogo.material.opacity = paperMat.opacity; paper.visible = paperMat.opacity > 0; paper.position.z = -LZ / 2 * grow - 0.05 + 0.1 * (1 - grow);
     fluxMat.uniforms.op.value = fx * 0.94; flux.visible = fx > 0; fluxMat.uniforms.rot.value = rotor.rotation.z;
   }
-  { // IH 밥솥: 자르기 → 전자장 → 열 → 대류
-    const p = prog.ih, c = 144 * (1 - ramp(p, 0.1, 0.34)), u = ihMat.uniforms;
-    cutP.constant = c * IS; ihCap.position.z = c; u.cut.value = c; u.t.value = t;
-    u.em.value = ramp(p, 0.38, 0.48); u.heat.value = ramp(p, 0.52, 0.64); u.conv.value = ramp(p, 0.66, 0.78);
-    grains.visible = c < 1; if (cur === "ih") stir(t * u.conv.value);
+  if (cur === "ih" || Math.abs(pos.x - X.ih) < 45) { // IH 밥솥: 자르기 → 전자장 → 열 → 대류 → 셋으로 분리 → 다시 결합 → 뚜껑을 열고 위에서 끓는 모습
+    const p = prog.ih, cut = ramp(p, 0.04, 0.14) * (1 - ramp(p, 0.76, 0.83)), c = 144 * (1 - cut), u = ihMat.uniforms, sp = ramp(p, 0.37, 0.47) * (1 - ramp(p, 0.58, 0.67)), open = ramp(p, 0.81, 0.89);
+    const em = ramp(p, 0.15, 0.2), heat = ramp(p, 0.21, 0.26), conv = ramp(p, 0.27, 0.32), apart = sp > 0.001, one = 1 - Math.min(1, sp * 2);
+    cutP.constant = (c - 300 * sp) * IS; ihCap.position.z = c; ihCap.visible = !apart; u.cut.value = c; u.t.value = t;
+    u.em.value = em; u.heat.value = heat; u.conv.value = conv;
+    split.forEach((o, i) => { const w = o.material.uniforms; o.visible = apart; o.position.z = o.userData.k * SD * sp; w.cut.value = 0; w.t.value = t; w.em.value = i === 0 ? 1 : one; w.heat.value = i === 1 ? 1 : one; w.conv.value = i === 2 ? 1 : one; });
+    links.forEach((o) => { o.visible = sp > 0.3; o.scale.z = sp; });
+    grains.visible = c < 1; grains.position.z = SD * sp; stir(t * conv);
+    lid.rotation.x = -1.85 * open; boil(t, Math.max(conv * 0.5, open), open);
   }
   renderer.render(scene, camera);
 

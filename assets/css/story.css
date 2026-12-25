@@ -27,6 +27,7 @@
 .st-txt > * { pointer-events: auto; }
 .st-txt h2 { margin: 0; color: inherit; font: 800 clamp(32px, 3.5vw, 54px)/1.16 var(--font-head); letter-spacing: -.025em; text-wrap: balance; }
 #hero h2 { font-size: clamp(38px, 4.6vw, 72px); white-space: nowrap; }
+.st-txt h2 em { font-style: normal; color: var(--accent-2); }
 .st-txt p { margin: 0; color: #ddd7ca; max-width: 29em; }
 .st-go { color: #fff; background: var(--accent); font-weight: 700; font-size: 16px; padding: 11px 20px; border-radius: 8px; }
 .st-go:hover { background: #cc1a24; color: #fff; }
