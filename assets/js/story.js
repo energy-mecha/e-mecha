@@ -57,6 +57,26 @@ const canvasTex = (w, h, draw) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
+// 연구실 로고(eMecha Lab.): plate = 흰 명판, clear = 바탕 없음(밝은 면용), full = 학과명까지, mark = 둥근 바탕의 아이콘
+const logoTex = {}, logoImg = new Image(), LA = 262 / 1300;
+for (const [k, w, h] of [["plate", 1300, 262], ["clear", 1300, 262], ["full", 1300, 290], ["mark", 256, 256]]) logoTex[k] = canvasTex(w, h, () => {});
+logoImg.onload = () => {
+  for (const k in logoTex) {
+    const c = logoTex[k].image, g = c.getContext("2d"), put = (...a) => { g.drawImage(logoImg, ...a); g.globalCompositeOperation = "multiply"; g.drawImage(logoImg, ...a); g.drawImage(logoImg, ...a); g.globalCompositeOperation = "source-over"; }; // 조명에 바래지 않게 겹쳐 그려 진하게
+    g.fillStyle = "#f8f6f0";
+    if (k === "mark") { g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill(); put(8, 8, 416, 255, 24, 56, 208, 128); }
+    else if (k === "full") put(10, 8);
+    else {
+      if (k === "plate") { g.beginPath(); g.roundRect(2, 2, c.width - 4, c.height - 4, 36); g.fill(); }
+      put(8, 8, 416, 255, 28, 22, 354, 217); put(440, 82, 830, 124, 410, 66, 866, 130); // 작은 명판은 학과명을 빼고 크게
+    }
+    logoTex[k].needsUpdate = true;
+  }
+};
+logoImg.src = "assets/img/emecha-logo.png";
+const logoMat = Object.fromEntries(Object.keys(logoTex).map((k) => [k, mat(0xffffff, 0.5, 0, { map: logoTex[k], transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 })]));
+const LS = 0.75; // 로고 전체 크기 배율
+const logo = (p, k, w, x, y, z, rx = 0, ry = 0) => { w *= LS; const o = add(p, new THREE.PlaneGeometry(w, k === "mark" ? w : w * LA), logoMat[k], x, y, z); o.rotation.set(rx, ry, 0); o.castShadow = false; return o; };
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -109,6 +129,7 @@ for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) {
   box(g, 2.2, 3.7, 0.1, M.steel, 0, 0, -0.03);
   const m = new THREE.MeshPhysicalMaterial({ map: cell, roughness: 0.22, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xb3121b, emissiveIntensity: 0 });
   add(g, new THREE.PlaneGeometry(2.1, 3.6), m, 0, 0, 0.025);
+  logo(g, "plate", 1.4, 0, -1.6, 0.034);
   if (!row) panels.push(m);
   if (i % 2 === 0) { cyl(pv, 0.06, 1.0, M.steel, (i - 2) * 2.35, 0.45, 1.25 - row * 5.4, 10); cyl(pv, 0.06, 2.6, M.steel, (i - 2) * 2.35, 1.3, -1.25 - row * 5.4, 10); }
 }
@@ -122,6 +143,7 @@ const faultMat = new THREE.SpriteMaterial({ map: glow, transparent: true, opacit
 const fault = new THREE.Sprite(faultMat); fault.scale.setScalar(1.9); fault.position.set(FX, 0.5, 1.98); pv.add(fault);
 const faultLight = new THREE.PointLight(0xff3020, 0, 9); faultLight.position.set(FX, 0.8, 2.6); pv.add(faultLight);
 const rsd = group(pv, 8.6, 0, 3); box(rsd, 1.1, 1.5, 0.6, M.white, 0, 1.25, 0); box(rsd, 0.12, 0.6, 0.12, M.steel, 0, 0.3, 0);
+logo(rsd, "clear", 0.98, 0, 1.15, 0.305);
 const led = box(rsd, 0.7, 0.14, 0.05, new THREE.MeshBasicMaterial({ color: 0xffa04a }), 0, 1.6, 0.31);
 
 /* ---------- 코어 삽입형 고주파 변압기 (컨버터 · 전원장치에서 함께 사용): research.html#dab 의 vit-model.png 구조 ---------- */
@@ -144,7 +166,7 @@ const transformer = (parent) => {
 
 /* ---------- 지나가는 DAB 컨버터 ---------- */
 const dab = group(scene, X.dab);
-box(dab, 5, 0.3, 3, M.dark, 0, 0.15, 0);
+box(dab, 5, 0.3, 3, M.dark, 0, 0.15, 0); logo(dab, "plate", 1.3, 0, 0.15, 1.51);
 for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
   const x = s * (1.35 + (i % 2) * 0.65), z = i < 2 ? -0.7 : 0.7;
   box(dab, 0.5, 0.35, 0.9, M.black, x, 0.48, z);
@@ -181,6 +203,7 @@ for (let row = 0; row < 2; row++) for (let i = -4; i <= 4; i++) {
     add(g, p, faceMat, 0, (y0 + y1) / 2, 1.61);
   }
 }
+for (let i = -4; i <= 4; i++) logo(dc, "plate", 1.35, i * 2.75, 6.3, 1.63);
 for (const x of [-0.78, -0.39, 0.39, 0.78]) { box(dc, 0.36, 0.66, 2.9, M.dark, x, 3.42, 0.12); box(dc, 0.26, 0.05, 0.12, M.steel, x, 3.5, 1.64); box(dc, 0.05, 0.05, 0.03, new THREE.MeshBasicMaterial({ color: 0xffb070 }), x, 3.24, 1.59); }
 
 // 전원장치 (PSFB 구조): 길이 방향 x, -2 교류 입력쪽 → +2 직류 출력쪽
@@ -189,6 +212,7 @@ const P = (k, x = 0, y = 0, z = 0) => (part[k] = group(psu, x, y, z));
 P("tray"); box(part.tray, 4.1, 0.04, 1.6, M.steel, 0, -0.44, 0); for (const s of [-1, 1]) box(part.tray, 4.1, 0.5, 0.03, M.steel, 0, -0.2, s * 0.79);
 P("lid"); box(part.lid, 4.1, 0.04, 1.6, M.steel, 0, 0.46, 0); for (const s of [-1, 1]) box(part.lid, 4.1, 0.4, 0.03, M.steel, 0, 0.26, s * 0.79);
 for (let i = 0; i < 14; i++) box(part.lid, 0.05, 0.012, 0.8, M.black, 0.1 + i * 0.12, 0.482, 0);
+logo(part.tray, "clear", 1.7, 0, -0.2, 0.808); logo(part.lid, "clear", 1.5, -1.05, 0.484, 0, -Math.PI / 2);
 P("pcb"); box(part.pcb, 3.9, 0.05, 1.46, M.pcb, 0, -0.36, 0);
 for (let i = 0; i < 10; i++) box(part.pcb, 0.18, 0.055, 0.07, M.gold, 1.98, -0.36, -0.6 + i * 0.133);
 for (let i = 0; i < 40; i++) box(part.pcb, 0.05 + rnd() * 0.07, 0.05, 0.05, rnd() > 0.5 ? M.black : M.white, -1.5 + rnd() * 3.2, -0.32, (rnd() - 0.5) * 1.3);
@@ -229,6 +253,7 @@ const island = (x, z, r, h, k) => {
   add(g, geo, mat(0xffffff, 0.95, 0, { vertexColors: true, flatShading: true }));
   const y = h * 0.62; cyl(g, 1.05, 0.12, M.concrete, 0, y + 0.06, 0, 40);
   const ring = add(g, new THREE.TorusGeometry(0.8, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffb070 }), 0, y + 0.13, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false;
+  logo(g, "mark", 1.3, 0, y + 0.128, 0, -Math.PI / 2);
   const pt = new THREE.Vector3(x, y + 0.13, z); pads.push(pt); return g;
 };
 island(-9, 3, 5.2, 2.3, 1); island(5, -5, 4.2, 1.9, 2.4); island(12, 5, 3.6, 1.5, 4.1); island(-4, -13, 3.8, 1.8, 5.3); island(20, -9, 3.4, 1.6, 0.4);
@@ -236,7 +261,7 @@ const route = (a, b) => { const m = a.clone().lerp(b, 0.5); m.y = Math.max(a.y, 
 const routes = [route(pads[0], pads[1]), route(pads[1], pads[2]), route(pads[0], pads[3]), route(pads[1], pads[4])];
 for (const r of routes) uam.add(new THREE.Mesh(new THREE.TubeGeometry(r, 60, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.45 })));
 const drone = () => {
-  const g = group(uam), rot = []; g.scale.setScalar(0.92);
+  const g = group(uam), rot = []; g.scale.setScalar(1.7);
   add(g, new THREE.CapsuleGeometry(0.3, 0.45, 6, 16).rotateX(Math.PI / 2), M.white, 0, 0.72, 0); box(g, 0.3, 0.1, 0.5, M.red, 0, 0.98, 0);
   for (let i = 0; i < 6; i++) {
     const a = (i + 0.5) * Math.PI / 3, x = Math.cos(a), z = Math.sin(a);
@@ -245,7 +270,9 @@ const drone = () => {
     const disc = add(r, new THREE.CircleGeometry(0.44, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false })); disc.castShadow = false; rot.push(r);
   }
   for (const s of [-1, 1]) { box(g, 0.04, 0.04, 0.9, M.dark, s * 0.42, 0.02, 0); for (const q of [-1, 1]) box(g, 0.04, 0.55, 0.04, M.dark, s * 0.38, 0.28, q * 0.25); }
-  const cargo = box(g, 0.46, 0.34, 0.5, mat(0xb58a56, 0.9), 0, 0.28, 0);
+  const cargo = box(g, 0.5, 0.36, 0.5, mat(0xb58a56, 0.9), 0, 0.28, 0);
+  logo(cargo, "plate", 0.48, 0, 0, 0.252); logo(cargo, "plate", 0.48, 0, 0, -0.252, 0, Math.PI);
+  for (const s of [-1, 1]) { logo(cargo, "plate", 0.48, s * 0.252, 0, 0, 0, s * Math.PI / 2); logo(g, "clear", 0.72, s * 0.302, 0.74, 0, 0, s * Math.PI / 2); logo(g, "mark", 0.4, 0, 0.72, s * 0.53, 0, s < 0 ? Math.PI : 0); }
   return { g, rot, cargo };
 };
 const drones = [drone(), drone()];
@@ -285,6 +312,8 @@ const annulus = (r0, r1, a0, a1) => { const s = new THREE.Shape(); s.absarc(0, 0
 { const s = new THREE.Shape(); s.absarc(0, 0, 2.06, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 0.5, 0, Math.PI * 2); s.holes.push(h); add(rotor, ext(s, LZ, -LZ / 2), mat(0x6f7276, 0.45, 0.75)); }
 for (let i = 0; i < 10; i++) add(rotor, ext(annulus(2.06, 2.31, (i * 36 - 15.5) * D2R, (i * 36 + 15.5) * D2R), LZ, -LZ / 2), i % 2 ? M.red : mat(0xd9d5ca, 0.4, 0.4));
 cyl(rotor, 0.5, LZ + 2.6, M.steel, 0, 0, 0, 40).rotation.x = Math.PI / 2;
+logo(rotor, "mark", 0.94, 0, 0, LZ / 2 + 1.305);
+add(stator, new THREE.CylinderGeometry(RO + 0.015, RO + 0.015, 0.62 * LS, 32, 1, true, 0.52, 0.765 * LS).rotateX(-Math.PI / 2), logoMat.plate).castShadow = false;
 
 // 자속 개념도: 해석 결과가 아니라 극 · 슬롯 배치만 맞춘 그림
 const fluxMat = new THREE.ShaderMaterial({
@@ -320,17 +349,54 @@ const sketch = canvasTex(1024, 1024, (g, w) => {
 });
 const paperMat = new THREE.MeshBasicMaterial({ map: sketch, transparent: true, color: 0xd8d4cc });
 const paper = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), paperMat); mo.add(paper);
+const paperLogo = logo(paper, "clear", 2.6, 3.4, -4.55, 0.01); paperLogo.material = logoMat.clear.clone();
 
 /* ---------- 5. IH 밥솥: 앞에서부터 잘라 단면을 보임. 단위 mm, 자속 · 발열 · 대류는 개념도 ---------- */
-const IS = 0.04, ih = group(scene, X.ih, 46 * IS + 0.02, 0); ih.scale.setScalar(IS);
+const IS = 0.04, ih = group(scene, X.ih, 49.5 * IS, 0); ih.scale.setScalar(IS);
 renderer.localClippingEnabled = true;
 const cutP = new THREE.Plane(new THREE.Vector3(0, 0, -1), 99);
 const cutM = (c, ro, me, o = {}) => mat(c, ro, me, { side: THREE.DoubleSide, clippingPlanes: [cutP], clipShadows: true, ...o });
 const lathe = (pts, m, y = 0) => add(ih, new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 96), m, 0, y, 0);
-const cream = cutM(0xe9e5da, 0.42, 0.05);
-const dome = (h) => Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * Math.PI / 2; return [135 * Math.cos(a), 154 + h * Math.sin(a)]; });
-lathe([[0, -45], [135, -45], [135, 150]], cream); lathe([[130, 150], [130, -40], [0, -40]], cutM(0x2a2926, 0.8, 0.1));
-lathe([[0, 154], ...dome(34)], cream); lathe([[135.6, 149], [135.6, 155]], cutM(0xb3121b, 0.4, 0.1));
+// 겉모양: 모서리가 둥근 사각 몸체 (|x|^3.4 + |z|^3.4 = R^3.4). 단면 셰이더의 Rb · lidY 와 같은 식
+const SQ = 3.4, Rb = (y) => 142 - 4 * ((y - 50) / 100) ** 2 - 14 * clamp((-25 - y) / 20) ** 2, lidY = (s) => 154 + 44 * Math.max(0, 1 - s ** SQ) ** 0.42;
+const skin = (a, R) => { const x = Math.sin(a), z = Math.cos(a), k = R / (Math.abs(x) ** SQ + Math.abs(z) ** SQ) ** (1 / SQ); return [x * k, z * k]; };
+const loft = (rows, m, a0 = -Math.PI, a1 = Math.PI, n = 144) => { // [반지름, 높이] 윤곽을 이어 만든 면
+  const p = [], uv = [], ix = [];
+  rows.forEach(([R, y], j) => { for (let i = 0; i <= n; i++) { const [x, z] = skin(a0 + ((a1 - a0) * i) / n, R); p.push(x, y, z); uv.push(i / n, j / (rows.length - 1)); if (j && i) { const a = j * (n + 1) + i, b = a - n - 1; ix.push(b - 1, b, a, b - 1, a, a - 1); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  return add(ih, g, m);
+};
+const span = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => f(a + ((b - a) * i) / n));
+const lidRow = (o = 0) => (q) => { const k = Math.abs(Math.sin(q)); return [139 * k + o, lidY(k) + o]; };
+const gloss = (c, ro, me) => new THREE.MeshPhysicalMaterial({ color: c, roughness: ro, metalness: me, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide, clippingPlanes: [cutP], clipShadows: true });
+const shell = gloss(0xe6e3dc, 0.38, 0.12), glass = gloss(0x0d0d0e, 0.16, 0.2), chrome = cutM(0xc9ccd0, 0.2, 0.95), inner = cutM(0x2a2926, 0.8, 0.1);
+loft([[0, -45], ...span(-45, -25, 8, (y) => [Rb(y), y]), ...span(-20, 149, 24, (y) => [Rb(y), y])], shell);
+loft([[0, -40], [Rb(-40) - 5, -40], ...span(-25, 149, 8, (y) => [Rb(y) - 5, y])], inner);
+loft([[139, 148.5], [140.6, 149.5], [140.6, 153], [139, 154]], chrome);
+loft(span(Math.PI / 2, 0, 40, lidRow()), shell); loft([[133, 159], [0, 159]], inner);
+loft(span(0.98, 0, 20, lidRow(0.7)), glass); loft([[116.2, lidY(0.832) + 0.2], [115.4, lidY(0.827) + 1.6], [113.6, lidY(0.818) + 1]], chrome);
+for (const x of [-88, 88]) for (const z of [-88, 88]) add(ih, new THREE.CylinderGeometry(11, 9, 5, 20), inner, x, -47, z);
+{ // 뚜껑 손잡이 · 증기 배출구
+  const h = new THREE.CatmullRomCurve3([[-62, 197, 44], [-50, 211, 46], [0, 215, 48], [50, 211, 46], [62, 197, 44]].map((q) => new THREE.Vector3(...q)));
+  add(ih, new THREE.TubeGeometry(h, 40, 7.5, 14), chrome); add(ih, new THREE.TubeGeometry(h, 40, 7.9, 14).scale(0.8, 1, 1).translate(0, 0.8, 0.4), glass);
+  add(ih, new THREE.CylinderGeometry(24, 27, 9, 40), glass, 0, 202, -62); add(ih, new THREE.CylinderGeometry(24.6, 24.6, 1.6, 40), chrome, 0, 206, -62);
+  add(ih, new THREE.CylinderGeometry(10, 12, 13, 28), chrome, 0, 211, -62); add(ih, new THREE.SphereGeometry(4, 16, 10), M.red, 0, 218, -62);
+}
+// 앞면 조작부: 검은 유리 + LCD + 버튼 + 연구실 로고
+const paint = (w, h, draw) => { const t = canvasTex(w, h, draw), m = gloss(0xffffff, 0.2, 0); m.map = t; m.transparent = true; return m; };
+const face = paint(1400, 760, (g, w, h) => {
+  const rr = (x, y, a, b, q) => { g.beginPath(); g.roundRect(x, y, a, b, q); };
+  rr(4, 4, w - 8, h - 8, 90); g.fillStyle = "#c9ccd0"; g.fill(); rr(14, 14, w - 28, h - 28, 82); g.fillStyle = "#0e0e10"; g.fill();
+  rr(370, 70, 660, 330, 26); g.fillStyle = "#0b2a33"; g.fill(); g.strokeStyle = "#2b4a52"; g.lineWidth = 4; g.stroke();
+  g.fillStyle = "#a9f1ff"; g.textAlign = "center"; g.font = "700 190px 'Segoe UI',sans-serif"; g.fillText("18:30", 700, 320);
+  g.font = "600 46px 'Malgun Gothic','Noto Sans KR',sans-serif"; g.fillText("백미", 480, 134); g.fillText("IH", 700, 134); g.fillText("보온", 920, 134);
+  const btn = (x, y, r, ko, en, c) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = c; g.lineWidth = 6; g.stroke(); g.fillStyle = "#f1eee6"; g.font = `700 ${r * 0.52}px 'Malgun Gothic','Noto Sans KR',sans-serif`; g.fillText(ko, x, y + r * 0.08); g.font = `600 ${r * 0.3}px 'Segoe UI',sans-serif`; g.fillText(en, x, y + r * 0.5); };
+  btn(200, 160, 74, "메뉴", "MENU", "#6b6d70"); btn(200, 340, 74, "예약", "TIMER", "#6b6d70"); btn(1200, 160, 74, "보온", "WARM", "#6b6d70"); btn(1200, 340, 74, "취소", "CANCEL", "#6b6d70");
+  btn(700, 560, 116, "취사", "COOK", "#ff5a36");
+});
+loft(span(66, 140, 14, (y) => [Rb(y) + 0.9, y]), face, -0.56, 0.56, 48);
+const badge = gloss(0xffffff, 0.3, 0); badge.map = logoTex.full; badge.transparent = true; badge.alphaTest = 0.3;
+loft(span(5, 38, 8, (y) => [Rb(y) + 0.9, y]), badge, -0.48, 0.48, 48);
 const potArc = (a, b) => Array.from({ length: 21 }, (_, i) => { const q = (i / 20) * Math.PI / 2; return [80 + a * Math.sin(q), 55 - b * Math.cos(q)]; });
 const potM = cutM(0x9a9c9f, 0.36, 0.8);
 lathe([[0, 0], ...potArc(29, 55), [109, 145], [104, 145], ...potArc(24, 50).reverse(), [0, 5]], potM);
@@ -339,19 +405,18 @@ const ihCu = cutM(0xc8743a, 0.32, 0.9);
 for (const [r, y] of ihWire) add(ih, new THREE.TorusGeometry(r, 1.35, 8, 80).rotateX(Math.PI / 2), ihCu, 0, y, 0);
 const mfcs = [Math.PI, Math.PI / 3, -Math.PI / 3].map((a) => { const g = group(ih); g.rotation.y = a; return box(g, 44, 7, 14, cutM(0x55545a, 0.7, 0.1), 41, -17, 0); });
 const surf = add(ih, new THREE.CircleGeometry(103.5, 64).rotateX(-Math.PI / 2), cutM(0xcfdfe4, 0.2, 0), 0, 100, 0); surf.castShadow = false;
-const ihPanel = add(ih, new THREE.CylinderGeometry(136, 136, 46, 24, 1, true, -0.36, 0.72), cutM(0xffffff, 0.3, 0.1, { map: canvasTex(512, 240, (g, w, h) => { g.fillStyle = "#1b1a18"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffb070"; g.font = "700 120px sans-serif"; g.textAlign = "center"; g.fillText("IH", w / 2, 160); }) }), 0, 95, 0);
 const ihMat = new THREE.ShaderMaterial({
-  uniforms: { cut: { value: 140 }, em: { value: 0 }, heat: { value: 0 }, conv: { value: 0 }, t: { value: 0 }, wire: { value: ihWire.map(([a, b]) => new THREE.Vector2(a, b)) } },
-  transparent: true, vertexShader: "varying vec2 p;void main(){p=position.xy+vec2(0.,70.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  uniforms: { cut: { value: 144 }, em: { value: 0 }, heat: { value: 0 }, conv: { value: 0 }, t: { value: 0 }, wire: { value: ihWire.map(([a, b]) => new THREE.Vector2(a, b)) } },
+  transparent: true, vertexShader: "varying vec2 p;void main(){p=position.xy+vec2(0.,80.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader: `varying vec2 p;uniform float cut,em,heat,conv,t;uniform vec2 wire[17];
   float R(float y,float a,float b){float k=clamp((55.-y)/b,0.,1.);return 80.+a*sqrt(1.-k*k);}
   vec3 hot(float x){x=clamp(x,0.,1.);vec3 a=vec3(.62,.63,.65),b=vec3(1.,.72,.25),c=vec3(.92,.16,.05);return x<.4?mix(a,b,x/.4):mix(b,c,(x-.4)/.6);}
   void main(){float r=length(vec2(p.x,cut)),y=p.y;vec2 q=vec2(r,y);
-    vec3 c;float al=1.,lid=r<135.?34.*sqrt(1.-r*r/18225.):0.;
-    if(r>135.||y<-45.)discard;
-    if(y>=154.){if(y>154.+lid)discard;c=y<158.||y>150.+lid?vec3(.80,.78,.73):vec3(.20,.19,.18);}
+    vec3 c;float al=1.,rr=pow(pow(abs(p.x),3.4)+pow(abs(cut),3.4),1./3.4),k=(y-50.)/100.,b=clamp((-25.-y)/20.,0.,1.),Rb=142.-4.*k*k-14.*b*b,lid=44.*pow(max(0.,1.-pow(min(rr/139.,1.),3.4)),.42);
+    if(rr>Rb||y<-45.)discard;
+    if(y>=154.){if(rr>139.||y>154.+lid)discard;c=y<159.||y>149.+lid||rr>133.?vec3(.80,.78,.73):vec3(.20,.19,.18);}
     else if(y>150.)discard;
-    else if(r>130.||y<-40.)c=vec3(.80,.78,.73);
+    else if(rr>Rb-5.||y<-40.)c=vec3(.80,.78,.73);
     else{
       bool o=y>0.&&y<145.&&r<R(y,29.,55.),n=y>5.&&r<R(y,24.,50.);
       if(o&&!n){float g=exp(-pow((r-45.)/21.,2.))*step(y,12.)+.42*exp(-pow(length(q-vec2(94.,8.))/15.,2.))+.08;c=hot(g*heat);}
@@ -369,7 +434,7 @@ const ihMat = new THREE.ShaderMaterial({
     #include <colorspace_fragment>
   }`,
 });
-const ihCap = new THREE.Mesh(new THREE.PlaneGeometry(280, 240), ihMat); ihCap.position.y = 70; ih.add(ihCap); // 도형 중심이 y=70
+const ihCap = new THREE.Mesh(new THREE.PlaneGeometry(290, 270), ihMat); ihCap.position.y = 80; ih.add(ihCap);
 // 쌀알: 가마솥처럼 가운데로 올라와 벽을 따라 내려가는 순환 (단면 바로 앞에 표시)
 const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6).scale(2.6, 1.05, 1.05), mat(0xf6f1e2, 0.5), 150), grainP = Array.from({ length: 150 }, () => [Math.sqrt(rnd()) * 0.92 + 0.08, rnd() * 6.283, 0.8 + rnd() * 0.4]);
 grains.frustumCulled = false; ih.add(grains);
@@ -406,7 +471,7 @@ const keys = [
   ["dc", 0, "dc", [-10, 5.5, 20], [0, 3.4, 0]], ["dc", 0.28, "dc", [-3, 4.6, 12], [0, 3.6, 1.5]], ["dc", 0.62, "dc", [-4.6, 9.4, 16.6], [0.2, 4.7, 6]], ["dc", 1, "dc", [3.6, 8.8, 17], [0.2, 4.7, 6]],
   ["uam", 0, "uam", [-26, 12, 31], [-2, 1, -2]], ["uam", 0.45, "uam", [-19, 7, 21], [-7, 2, 0]], ["uam", 1, "uam", [6, 9, 27], [3, 1.6, -3]],
   ["motor", 0, "motor", [0, 5.2, 21], [0, 4.9, 0]], ["motor", 0.18, "motor", [0, 5.2, 18.5], [0, 4.9, 0]], ["motor", 0.58, "motor", [12, 8.4, 17], [0, 4.6, 1.6]], ["motor", 0.84, "motor", [2.5, 5.8, 18.5], [0, 4.8, 0]], ["motor", 1, "motor", [-1.5, 5.4, 18.5], [0, 4.8, 0]],
-  ["ih", 0, "ih", [-15, 9, 24], [0, 4.4, 0]], ["ih", 0.35, "ih", [-6, 7.5, 21.5], [0.4, 4.6, 0]], ["ih", 0.7, "ih", [0.6, 6, 21.5], [0.6, 4.7, 0]], ["ih", 1, "ih", [2.6, 6.2, 21.5], [0.6, 4.7, 0]],
+  ["ih", 0, "ih", [-9, 13, 25.5], [0.7, 4.9, 0]], ["ih", 0.35, "ih", [-6, 7.5, 21.5], [0.4, 4.6, 0]], ["ih", 0.7, "ih", [0.6, 6, 21.5], [0.6, 4.7, 0]], ["ih", 1, "ih", [2.6, 6.2, 21.5], [0.6, 4.7, 0]],
 ].map(([s, a, k, c, t]) => ({ s, a, c: new THREE.Vector3(...at(k, c)), t: new THREE.Vector3(...at(k, t)) }));
 
 const stage = $(".st-stage"), story = $("#story"), secs = [...story.querySelectorAll("section")];
@@ -418,7 +483,7 @@ const layout = () => {
   if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
   camera.updateProjectionMatrix();
   for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
-  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.c.z = narrow ? 25.5 : 21.5; k.t.y = narrow ? 3.4 : 4.7; } }
+  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.c.z = narrow ? 27 : 23; k.t.y = narrow ? 3.7 : 5; } }
 };
 addEventListener("resize", layout); layout();
 
@@ -471,11 +536,11 @@ const frame = () => {
     const p = prog.motor, grow = ramp(p, 0.16, 0.36), ex = ramp(p, 0.4, 0.54) * (1 - ramp(p, 0.68, 0.8)), fx = ramp(p, 0.8, 0.88), spin = ramp(p, 0.8, 0.9);
     solid.visible = grow > 0; solid.scale.z = Math.max(grow, 0.001); solid.position.z = 0.02;
     rotor.position.z = ex * 4.6; rotor.rotation.z += dt * 0.5 * spin * (still ? 0 : 1);
-    paperMat.opacity = 1 - ramp(p, 0.2, 0.32); paper.visible = paperMat.opacity > 0; paper.position.z = -LZ / 2 * grow - 0.05 + 0.1 * (1 - grow);
+    paperMat.opacity = 1 - ramp(p, 0.2, 0.32); paperLogo.material.opacity = paperMat.opacity; paper.visible = paperMat.opacity > 0; paper.position.z = -LZ / 2 * grow - 0.05 + 0.1 * (1 - grow);
     fluxMat.uniforms.op.value = fx * 0.94; flux.visible = fx > 0; fluxMat.uniforms.rot.value = rotor.rotation.z;
   }
   { // IH 밥솥: 자르기 → 전자장 → 열 → 대류
-    const p = prog.ih, c = 140 * (1 - ramp(p, 0.1, 0.34)), u = ihMat.uniforms;
+    const p = prog.ih, c = 144 * (1 - ramp(p, 0.1, 0.34)), u = ihMat.uniforms;
     cutP.constant = c * IS; ihCap.position.z = c; u.cut.value = c; u.t.value = t;
     u.em.value = ramp(p, 0.38, 0.48); u.heat.value = ramp(p, 0.52, 0.64); u.conv.value = ramp(p, 0.66, 0.78);
     grains.visible = c < 1; if (cur === "ih") stir(t * u.conv.value);
