@@ -1,0 +1,417 @@
+// 첫 화면 3D: 스크롤에 따라 태양광 → 컨버터 → 데이터센터 → UAM → 전동기로 카메라가 이동
+import * as THREE from "three";
+import { RoomEnvironment } from "three-room";
+
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ramp = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+// 기기의 "동작 줄이기" 설정을 따르되 버튼으로 바꿀 수 있음
+let still = matchMedia("(prefers-reduced-motion: reduce)").matches, time = 0;
+const motionBtn = $(".st-motion");
+const setStill = (s) => { still = s; motionBtn.setAttribute("aria-pressed", !s); };
+motionBtn.onclick = () => setStill(!still);
+setStill(still);
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: $("#gl"), antialias: true, powerPreference: "high-performance" });
+} catch (e) {
+  $("#story").classList.remove("on"); // 3D 미지원 기기: 제목만 있는 짧은 화면으로
+  throw e;
+}
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const BG = 0x141311;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.FogExp2(BG, 0.0125);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.42;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 400);
+
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 90 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+/* ---------- 재질 · 도우미 ---------- */
+const mat = (color, roughness = 0.6, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
+const M = {
+  steel: mat(0xaeb0b2, 0.35, 0.85), dark: mat(0x23221f, 0.55, 0.4), black: mat(0x121211, 0.5, 0.3),
+  copper: mat(0xc8743a, 0.32, 0.9), ferrite: mat(0x3b3a3c, 0.75, 0.1), pcb: mat(0x17402f, 0.6, 0.1),
+  gold: mat(0xd9a441, 0.3, 0.9), white: mat(0xe9e5da, 0.6), red: mat(0xb3121b, 0.45, 0.1), concrete: mat(0x8d897f, 0.9),
+};
+const add = (parent, geo, m, x = 0, y = 0, z = 0) => {
+  const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
+};
+const box = (p, w, h, d, m, x, y, z) => add(p, new THREE.BoxGeometry(w, h, d), m, x, y, z);
+const cyl = (p, r, h, m, x, y, z, seg = 32) => add(p, new THREE.CylinderGeometry(r, r, h, seg), m, x, y, z);
+const group = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+const canvasTex = (w, h, draw) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+};
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const X = { pv: 0, dab: 29, dc: 60, uam: 132, motor: 205 };
+
+const floor = add(scene, new THREE.PlaneGeometry(700, 400), mat(0x1d1b18, 0.95), 100, -0.02, 0);
+floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+
+/* ---------- 라벨 ---------- */
+const labels = [];
+const label = (obj, off, ko, en, show, warn) => {
+  const el = document.createElement("div"); if (warn) el.className = "warn";
+  el.innerHTML = `<span lang="ko">${ko}</span><span lang="en">${en}</span>`; $(".st-labels").append(el);
+  labels.push({ el, obj, off: new THREE.Vector3(...off), show });
+};
+
+/* ---------- 전기 흐름 선 ---------- */
+const flowMat = (on = 1) => new THREE.ShaderMaterial({
+  uniforms: { t: { value: 0 }, n: { value: 40 }, on: { value: on } }, transparent: true,
+  vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec2 v;uniform float t,n,on;void main(){float p=fract(v.x*n-t);float g=pow(p,5.)*smoothstep(1.,.985,p);
+    vec3 c=mix(vec3(.42,.05,.05),vec3(1.,.68,.36),g);gl_FragColor=vec4(mix(vec3(.10,.095,.09),c,on),1.);
+    #include <colorspace_fragment>
+  }`,
+});
+const flows = [];
+const tube = (parent, pts, r, n, seg = 200) => {
+  const m = flowMat(); m.uniforms.n.value = n; flows.push(m);
+  const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 8), m);
+  parent.add(o); return o;
+};
+tube(scene, [[9, 0.12, 3.2], [17, 0.12, 3], [24, 0.12, 0.4], [27, 0.12, 0]], 0.09, 5);
+tube(scene, [[31.4, 0.12, 0], [38, 0.12, 1], [48, 0.12, 4.4], [60, 0.12, 4.2], [76, 0.12, 4.6], [92, 0.14, 9], [108, 0.16, 13], [124, 0.16, 12.5], [140, 0.16, 13], [160, 0.16, 11], [180, 0.12, 6], [196, 0.12, 0.6], [201, 0.12, -0.5]], 0.09, 40, 500);
+
+/* ---------- 1. 태양광 ---------- */
+const pv = group(scene, X.pv);
+const cell = canvasTex(384, 640, (g, w, h) => {
+  g.fillStyle = "#c9ccd0"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) {
+    const s = 60, x = 14 + i * 60, y = 22 + j * 60;
+    const q = g.createLinearGradient(x, y, x + s, y + s); q.addColorStop(0, "#17284a"); q.addColorStop(1, "#0c1730");
+    g.fillStyle = q; g.beginPath(); g.roundRect(x, y, s - 3, s - 3, 7); g.fill();
+    g.fillStyle = "rgba(205,212,222,.55)"; for (let k = 1; k < 4; k++) g.fillRect(x + k * 14.5, y, 1.2, s - 3);
+  }
+});
+const panels = [];
+for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) {
+  const g = group(pv, (i - 2.5) * 2.35, 1.75, -row * 5.4); g.rotation.x = -Math.PI / 2 + 0.52;
+  box(g, 2.2, 3.7, 0.1, M.steel, 0, 0, -0.03);
+  const m = new THREE.MeshPhysicalMaterial({ map: cell, roughness: 0.22, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xb3121b, emissiveIntensity: 0 });
+  add(g, new THREE.PlaneGeometry(2.1, 3.6), m, 0, 0, 0.025);
+  if (!row) panels.push(m);
+  if (i % 2 === 0) { cyl(pv, 0.06, 1.0, M.steel, (i - 2) * 2.35, 0.45, 1.25 - row * 5.4, 10); cyl(pv, 0.06, 2.6, M.steel, (i - 2) * 2.35, 1.3, -1.25 - row * 5.4, 10); }
+}
+// 스트링 케이블: 4번 모듈 뒤에서 끊어짐
+const FX = 2.35;
+const strA = tube(pv, [[-7, 0.62, 1.95], [-4, 0.42, 2.0], [-1, 0.6, 1.95], [FX - 0.35, 0.5, 1.98]], 0.075, 5);
+const strB = tube(pv, [[FX + 0.35, 0.5, 1.98], [5.2, 0.42, 2.0], [7.6, 0.55, 2.0], [8.4, 0.9, 2.6]], 0.075, 3);
+const joint = add(pv, new THREE.CylinderGeometry(0.075, 0.075, 0.72, 10), flows.at(-1), FX, 0.5, 1.98); joint.rotation.z = Math.PI / 2;
+const glow = canvasTex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "#fff"); q.addColorStop(0.16, "#ff8a70"); q.addColorStop(0.45, "#7a1410"); q.addColorStop(1, "#000"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+const faultMat = new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const fault = new THREE.Sprite(faultMat); fault.scale.setScalar(1.9); fault.position.set(FX, 0.5, 1.98); pv.add(fault);
+const faultLight = new THREE.PointLight(0xff3020, 0, 9); faultLight.position.set(FX, 0.8, 2.6); pv.add(faultLight);
+const rsd = group(pv, 8.6, 0, 3); box(rsd, 1.1, 1.5, 0.6, M.white, 0, 1.25, 0); box(rsd, 0.12, 0.6, 0.12, M.steel, 0, 0.3, 0);
+const led = box(rsd, 0.7, 0.14, 0.05, new THREE.MeshBasicMaterial({ color: 0xffa04a }), 0, 1.6, 0.31);
+
+/* ---------- 변압기 (컨버터 · 전원장치에서 함께 사용) ---------- */
+const transformer = (parent) => {
+  const bot = group(parent), coil = group(parent), top = group(parent);
+  for (const [g, s] of [[bot, -1], [top, 1]]) {
+    box(g, 0.9, 0.14, 0.8, M.ferrite, 0, s * 0.33, 0);
+    for (const [x, w] of [[-0.39, 0.12], [0, 0.26], [0.39, 0.12]]) box(g, w, 0.26, 0.8, M.ferrite, x, s * 0.13, 0);
+  }
+  const rr = (s, w, h, r) => { s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
+  const s = rr(new THREE.Shape(), 0.32, 0.62, 0.14); s.holes.push(rr(new THREE.Path(), 0.145, 0.43, 0.03));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2);
+  for (let i = 0; i < 7; i++) add(coil, geo, i % 3 === 1 ? M.white : M.copper, 0, -0.23 + i * 0.065, 0);
+  return { bot, coil, top };
+};
+
+/* ---------- 지나가는 DAB 컨버터 ---------- */
+const dab = group(scene, X.dab);
+box(dab, 5, 0.3, 3, M.dark, 0, 0.15, 0);
+for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+  const x = s * (1.35 + (i % 2) * 0.65), z = i < 2 ? -0.7 : 0.7;
+  box(dab, 0.5, 0.35, 0.9, M.black, x, 0.48, z);
+  for (let k = 0; k < 5; k++) box(dab, 0.03, 0.55, 0.9, M.steel, x - 0.2 + k * 0.1, 0.93, z);
+}
+const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); transformer(dabT);
+
+/* ---------- 2. 데이터센터 ---------- */
+const dc = group(scene, X.dc);
+const faceDraw = (glow) => (g, w, h) => {
+  g.fillStyle = glow ? "#000" : "#191918"; g.fillRect(0, 0, w, h); seed = 11;
+  for (let i = 0; i < 18; i++) {
+    const y = i * (h / 18), u = h / 18; if (i === 8 || i === 9) continue;
+    if (!glow) {
+      g.fillStyle = i % 5 === 4 ? "#2f2e2b" : "#262523"; g.fillRect(10, y + 3, w - 20, u - 6);
+      g.fillStyle = "#0d0d0c"; for (let k = 0; k < 34; k++) g.fillRect(60 + k * 11, y + 12, 6, u - 24);
+    }
+    for (let k = 0; k < 4; k++) { const r = rnd(); if (r > 0.25) { g.fillStyle = r > 0.92 ? "#ff5b4a" : r > 0.6 ? "#ffb070" : "#ffe9cf"; g.fillRect(22 + (k % 2) * 13, y + 14 + (k >> 1) * 13, 7, 7); } }
+  }
+};
+const faceMap = canvasTex(512, 1152, faceDraw(0)), faceGlow = canvasTex(512, 1152, faceDraw(1));
+const faceMat = mat(0xffffff, 0.5, 0.3, { map: faceMap, emissiveMap: faceGlow, emissive: 0xffffff, emissiveIntensity: 1.6 });
+for (let row = 0; row < 2; row++) for (let i = -4; i <= 4; i++) {
+  const g = group(dc, i * 2.75, 0, row ? -9 : 0);
+  if (i || row) box(g, 2.6, 6.8, 3.2, M.black, 0, 3.4, 0);
+  else { // 가운데 랙은 전원장치가 빠지는 자리가 비어 있음
+    box(g, 2.6, 3.04, 3.2, M.black, 0, 1.52, 0); box(g, 2.6, 3.0, 3.2, M.black, 0, 5.3, 0);
+    box(g, 2.6, 0.76, 0.2, M.black, 0, 3.42, -1.5); for (const s of [-1, 1]) box(g, 0.1, 0.76, 3.2, M.black, s * 1.25, 3.42, 0);
+  }
+  if (i || row) add(g, new THREE.PlaneGeometry(2.36, 6.5), faceMat, 0, 3.4, 1.61);
+  else for (const [y0, y1, v0, v1] of [[0.15, 3.03, 0, 0.443], [3.82, 6.65, 0.564, 1]]) {
+    const p = new THREE.PlaneGeometry(2.36, y1 - y0); const uv = p.attributes.uv;
+    for (let k = 0; k < 4; k++) uv.setY(k, uv.getY(k) ? v1 : v0);
+    add(g, p, faceMat, 0, (y0 + y1) / 2, 1.61);
+  }
+}
+for (const x of [-0.78, -0.39, 0.39, 0.78]) { box(dc, 0.36, 0.66, 2.9, M.dark, x, 3.42, 0.12); box(dc, 0.26, 0.05, 0.12, M.steel, x, 3.5, 1.64); box(dc, 0.05, 0.05, 0.03, new THREE.MeshBasicMaterial({ color: 0xffb070 }), x, 3.24, 1.59); }
+
+// 전원장치 (PSFB 구조): 길이 방향 x, -2 교류 입력쪽 → +2 직류 출력쪽
+const psu = group(dc), part = {};
+const P = (k, x = 0, y = 0, z = 0) => (part[k] = group(psu, x, y, z));
+P("tray"); box(part.tray, 4.1, 0.04, 1.6, M.steel, 0, -0.44, 0); for (const s of [-1, 1]) box(part.tray, 4.1, 0.5, 0.03, M.steel, 0, -0.2, s * 0.79);
+P("lid"); box(part.lid, 4.1, 0.04, 1.6, M.steel, 0, 0.46, 0); for (const s of [-1, 1]) box(part.lid, 4.1, 0.4, 0.03, M.steel, 0, 0.26, s * 0.79);
+for (let i = 0; i < 14; i++) box(part.lid, 0.05, 0.012, 0.8, M.black, 0.1 + i * 0.12, 0.482, 0);
+P("pcb"); box(part.pcb, 3.9, 0.05, 1.46, M.pcb, 0, -0.36, 0);
+for (let i = 0; i < 10; i++) box(part.pcb, 0.18, 0.055, 0.07, M.gold, 1.98, -0.36, -0.6 + i * 0.133);
+for (let i = 0; i < 40; i++) box(part.pcb, 0.05 + rnd() * 0.07, 0.05, 0.05, rnd() > 0.5 ? M.black : M.white, -1.5 + rnd() * 3.2, -0.32, (rnd() - 0.5) * 1.3);
+P("fan", -1.82); { const r = add(part.fan, new THREE.TorusGeometry(0.36, 0.05, 10, 40), M.black); r.rotation.y = Math.PI / 2; for (const s of [-1, 1]) for (const q of [-1, 1]) box(part.fan, 0.2, 0.14, 0.14, M.black, 0, s * 0.32, q * 0.32); }
+const fan = group(part.fan); for (let i = 0; i < 7; i++) { const b = group(fan); b.rotation.x = (i / 7) * Math.PI * 2; const q = box(b, 0.02, 0.28, 0.17, M.dark, 0, 0.19, 0); q.rotation.y = 0.7; }
+P("cap", -1.1, -0.02, 0.36); { const c = cyl(part.cap, 0.29, 0.95, mat(0x2a2d3a, 0.4, 0.1), 0, 0, 0); c.rotation.z = Math.PI / 2; const e = cyl(part.cap, 0.27, 0.02, M.steel, 0.48, 0, 0); e.rotation.z = Math.PI / 2; }
+P("emi", -1.2, -0.08, -0.4); { const t = add(part.emi, new THREE.TorusGeometry(0.2, 0.09, 12, 32), M.copper); t.rotation.x = Math.PI / 2; }
+P("fet", -0.38, -0.05, 0); for (const s of [-1, 1]) { for (let i = 0; i < 2; i++) box(part.fet, 0.24, 0.3, 0.07, M.black, -0.15 + i * 0.32, -0.12, s * 0.33); box(part.fet, 0.62, 0.05, 0.3, M.steel, 0, 0.1, s * 0.33); for (let i = 0; i < 7; i++) box(part.fet, 0.025, 0.24, 0.3, M.steel, -0.29 + i * 0.097, 0.24, s * 0.33); }
+P("tr", 0.42, 0, 0); const tr = transformer(part.tr); part.tr.scale.setScalar(0.92);
+P("sr", 1.02, -0.27, 0); box(part.sr, 0.22, 0.03, 1.25, M.copper, 0, 0.09, 0); for (let i = 0; i < 6; i++) box(part.sr, 0.18, 0.06, 0.15, M.black, 0, 0, -0.52 + i * 0.208);
+P("ind", 1.37, -0.08, 0); box(part.ind, 0.4, 0.42, 0.62, M.ferrite); for (const s of [-1, 1]) box(part.ind, 0.42, 0.3, 0.1, M.copper, 0, 0, s * 0.36);
+P("ocap", 1.74, -0.14, 0); for (let i = 0; i < 5; i++) { cyl(part.ocap, 0.11, 0.36, mat(0x262a36, 0.4), 0, 0, -0.52 + i * 0.26, 20); cyl(part.ocap, 0.1, 0.012, M.steel, 0, 0.185, -0.52 + i * 0.26, 20); }
+const lift = { tray: -0.75, lid: 2.9, fan: 0.35, cap: 0.75, emi: 0.6, fet: 1.15, tr: 1.0, sr: 0.55, ind: 1.0, ocap: 0.55 };
+const base = Object.fromEntries(Object.entries(part).map(([k, g]) => [k, g.position.y]));
+const psuLight = new THREE.PointLight(0xfff1de, 0, 16, 1.4); psuLight.position.set(-2.5, 9, 10.5); dc.add(psuLight);
+const psuFaces = box(psu, 0.05, 0.05, 0.3, new THREE.MeshBasicMaterial({ color: 0xffb070 }), -2.06, -0.2, 0);
+
+/* ---------- 3. UAM ---------- */
+const uam = group(scene, X.uam);
+const seaGeo = new THREE.PlaneGeometry(76, 60, 56, 44).rotateX(-Math.PI / 2);
+const seaMat = mat(0x12384a, 0.28, 0.25, { flatShading: true, transparent: true, alphaMap: canvasTex(256, 256, (g) => { const q = g.createRadialGradient(128, 128, 60, 128, 128, 128); q.addColorStop(0, "#fff"); q.addColorStop(1, "#000"); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }) });
+const sea = add(uam, seaGeo, seaMat, 0, 0.09, 0); sea.castShadow = false;
+const seaP = seaGeo.attributes.position, sea0 = seaP.array.slice();
+const wave = (t) => { for (let i = 0; i < seaP.count; i++) { const x = sea0[i * 3], z = sea0[i * 3 + 2]; seaP.array[i * 3 + 1] = (Math.sin(x * 0.55 + t) * 0.5 + Math.sin(z * 0.8 - t * 0.8 + x * 0.3) * 0.5) * 0.05; } seaP.needsUpdate = true; };
+wave(0);
+const pads = [];
+const island = (x, z, r, h, k) => {
+  const g = group(uam, x, 0, z), geo = new THREE.PlaneGeometry(r * 2.4, r * 2.4, 60, 60).rotateX(-Math.PI / 2).toNonIndexed(), p = geo.attributes.position, col = [];
+  const H = (x, z) => {
+    const a = Math.atan2(z, x), d = Math.hypot(x, z) / (r * (0.82 + 0.13 * Math.sin(a * 3 + k) + 0.08 * Math.sin(a * 5 + k * 2)));
+    const n = 0.72 + 0.28 * Math.sin(x * 1.3 + k * 3) * Math.cos(z * 1.1 + k), e = (1 - d * d) * h * n + 0.15, c = Math.hypot(x, z);
+    return THREE.MathUtils.lerp(h * 0.62, e > 0.12 ? e : Math.max(0.12 + (e - 0.12) * 0.3, -0.5), clamp((c - 1.25) / 0.9)); // 가운데는 착륙장용 평지
+  };
+  for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
+  const C = new THREE.Color(), G = new THREE.Color(0x4c6a3a), K = new THREE.Color(0x6d6a55);
+  for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 / h; C.set(0xb9a57d).lerp(G, ramp(y, 0.09, 0.24)).lerp(K, ramp(y, 0.66, 0.8)).offsetHSL(0, 0, (rnd() - 0.5) * 0.04); for (let j = 0; j < 3; j++) col.push(C.r, C.g, C.b); }
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  add(g, geo, mat(0xffffff, 0.95, 0, { vertexColors: true, flatShading: true }));
+  const y = h * 0.62; cyl(g, 1.05, 0.12, M.concrete, 0, y + 0.06, 0, 40);
+  const ring = add(g, new THREE.TorusGeometry(0.8, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffb070 }), 0, y + 0.13, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false;
+  const pt = new THREE.Vector3(x, y + 0.13, z); pads.push(pt); return g;
+};
+island(-9, 3, 5.2, 2.3, 1); island(5, -5, 4.2, 1.9, 2.4); island(12, 5, 3.6, 1.5, 4.1); island(-4, -13, 3.8, 1.8, 5.3); island(20, -9, 3.4, 1.6, 0.4);
+const route = (a, b) => { const m = a.clone().lerp(b, 0.5); m.y = Math.max(a.y, b.y) + 5.2; return new THREE.QuadraticBezierCurve3(a, m, b); };
+const routes = [route(pads[0], pads[1]), route(pads[1], pads[2]), route(pads[0], pads[3]), route(pads[1], pads[4])];
+for (const r of routes) uam.add(new THREE.Mesh(new THREE.TubeGeometry(r, 60, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.45 })));
+const drone = () => {
+  const g = group(uam), rot = []; g.scale.setScalar(0.92);
+  add(g, new THREE.CapsuleGeometry(0.3, 0.45, 6, 16).rotateX(Math.PI / 2), M.white, 0, 0.72, 0); box(g, 0.3, 0.1, 0.5, M.red, 0, 0.98, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i + 0.5) * Math.PI / 3, x = Math.cos(a), z = Math.sin(a);
+    const arm = box(g, 1.0, 0.06, 0.08, M.dark, x * 0.6, 0.78, z * 0.6); arm.rotation.y = -a; cyl(g, 0.07, 0.16, M.steel, x * 1.1, 0.85, z * 1.1, 12);
+    const r = group(g, x * 1.1, 0.95, z * 1.1); box(r, 0.86, 0.012, 0.06, M.black);
+    const disc = add(r, new THREE.CircleGeometry(0.44, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false })); disc.castShadow = false; rot.push(r);
+  }
+  for (const s of [-1, 1]) { box(g, 0.04, 0.04, 0.9, M.dark, s * 0.42, 0.02, 0); for (const q of [-1, 1]) box(g, 0.04, 0.55, 0.04, M.dark, s * 0.38, 0.28, q * 0.25); }
+  const cargo = box(g, 0.46, 0.34, 0.5, mat(0xb58a56, 0.9), 0, 0.28, 0);
+  return { g, rot, cargo };
+};
+const drones = [drone(), drone()];
+const battOld = box(uam, 0.5, 0.26, 0.7, M.dark), battNew = box(uam, 0.5, 0.26, 0.7, mat(0xffa04a, 0.5, 0.1, { emissive: 0xff8a30, emissiveIntensity: 0.9 }));
+
+/* ---------- 4. 전동기: 12슬롯 10극 표면부착형 (일반적인 예시 치수) ---------- */
+const mo = group(scene, X.motor, 4.9, 0);
+const RB = 2.4, RS = 3.38, RO = 4, TW = 0.36, D2R = Math.PI / 180, LZ = 2.6;
+const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+const loc = (rad, y, a) => [rad * Math.cos(a) - y * Math.sin(a), rad * Math.sin(a) + y * Math.cos(a)];
+const bore = (path) => { // 고정자 안쪽 윤곽(치 + 슬롯)
+  const pts = [];
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 * D2R, n = a + 30 * D2R;
+    for (let k = 0; k <= 6; k++) pts.push(pol(RB, a + (-12.5 + (25 * k) / 6) * D2R));
+    pts.push(pol(RB + 0.14, a + 12.5 * D2R), loc(RB + 0.3, TW, a), loc(RS, TW, a));
+    const a0 = a + Math.asin(TW / RS), a1 = n - Math.asin(TW / RS); for (let k = 1; k < 5; k++) pts.push(pol(RS + 0.05, a0 + ((a1 - a0) * k) / 5));
+    pts.push(loc(RS, -TW, n), loc(RB + 0.3, -TW, n), pol(RB + 0.14, n - 12.5 * D2R));
+  }
+  pts.forEach((p, i) => (i ? path.lineTo(...p) : path.moveTo(...p))); path.closePath?.(); return path;
+};
+const solid = group(mo), stator = group(solid), rotor = group(solid);
+const ext = (s, d, z) => new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 64 }).translate(0, 0, z);
+const sShape = new THREE.Shape(); sShape.absarc(0, 0, RO, 0, Math.PI * 2); sShape.holes.push(bore(new THREE.Path()));
+const lam = mat(0x8f9296, 0.42, 0.75);
+add(stator, ext(sShape, LZ, -LZ / 2), lam);
+{ // 치마다 감은 집중권 코일
+  const rr = (s, w, h, r) => { s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2); s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5); return s; };
+  const s = rr(new THREE.Shape(), TW + 0.24, LZ / 2 + 0.3, 0.26); s.holes.push(rr(new THREE.Path(), TW + 0.02, LZ / 2 + 0.05, 0.06));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.075, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 6 });
+  const coils = new THREE.InstancedMesh(g, M.copper, 12 * 6); coils.castShadow = coils.receiveShadow = true;
+  const m = new THREE.Matrix4(), T = new THREE.Vector3(), R = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  for (let i = 0; i < 12; i++) for (let k = 0; k < 6; k++) { const a = i * 30 * D2R; R.set(Math.cos(a), Math.sin(a), 0); T.set(Math.sin(a), -Math.cos(a), 0); m.makeBasis(T, Z, R); m.setPosition(R.clone().multiplyScalar(RB + 0.36 + k * 0.1)); coils.setMatrixAt(i * 6 + k, m); }
+  stator.add(coils);
+}
+const annulus = (r0, r1, a0, a1) => { const s = new THREE.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); return s; };
+{ const s = new THREE.Shape(); s.absarc(0, 0, 2.06, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 0.5, 0, Math.PI * 2); s.holes.push(h); add(rotor, ext(s, LZ, -LZ / 2), mat(0x6f7276, 0.45, 0.75)); }
+for (let i = 0; i < 10; i++) add(rotor, ext(annulus(2.06, 2.31, (i * 36 - 15.5) * D2R, (i * 36 + 15.5) * D2R), LZ, -LZ / 2), i % 2 ? M.red : mat(0xd9d5ca, 0.4, 0.4));
+cyl(rotor, 0.5, LZ + 2.6, M.steel, 0, 0, 0, 40).rotation.x = Math.PI / 2;
+
+// 자속 개념도: 해석 결과가 아니라 극 · 슬롯 배치만 맞춘 그림
+const fluxMat = new THREE.ShaderMaterial({
+  uniforms: { rot: { value: 0 }, op: { value: 0 } }, transparent: true, depthWrite: false,
+  vertexShader: "varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec2 p;uniform float rot,op;
+  vec3 ramp(float x){x=clamp(x,0.,1.);vec3 a=vec3(.02,.10,.42),b=vec3(.0,.55,.62),c=vec3(.98,.80,.18),d=vec3(.80,.03,.03);return x<.4?mix(a,b,x/.4):x<.72?mix(b,c,(x-.4)/.32):mix(c,d,(x-.72)/.28);}
+  void main(){float r=length(p),a=atan(p.y,p.x);if(r<.52||r>4.)discard;
+    float seg=radians(30.),c=floor(a/seg+.5)*seg,l=r*sin(a-c),f=5.*(a-rot),fc=5.*(c-rot);float b;
+    if(r<2.06)b=.16+.62*abs(sin(f))*smoothstep(1.,2.,r);
+    else if(r<2.31){float m=abs(fract((a-rot)/radians(36.)+.5)-.5)*36.;if(m>15.5)discard;b=.62+.1*cos(f*2.);}
+    else if(r<2.4)discard;
+    else if(r<3.38){bool shoe=r<2.62&&abs(a-c)<radians(12.5);if(abs(l)>.36&&!shoe)discard;b=.14+.80*abs(cos(fc))+(shoe?.1*abs(l)/.6:0.);}
+    else b=.12+.70*abs(sin(f))*(1.-.35*(r-3.38)/.62);
+    float A=cos(f)*(r<2.31?pow(r/2.31,2.):pow(max(0.,(4.02-r)/1.71),.7));float w=fwidth(A*7.)+1e-4;float line=1.-smoothstep(0.,1.4*w,abs(fract(A*7.)-.5)*1.);
+    vec3 k=mix(ramp(b),vec3(.03),line*.55);gl_FragColor=vec4(k,op);
+    #include <colorspace_fragment>
+  }`,
+});
+const flux = new THREE.Mesh(new THREE.PlaneGeometry(8.1, 8.1), fluxMat); flux.position.z = LZ / 2 + 0.36; flux.renderOrder = 2; mo.add(flux);
+
+// 손그림 종이
+const sketch = canvasTex(1024, 1024, (g, w) => {
+  g.fillStyle = "#f6f2e7"; g.fillRect(0, 0, w, w); g.strokeStyle = "rgba(60,90,130,.13)"; g.lineWidth = 1.5; for (let i = 0; i < w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, w); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  seed = 5; const S = w / 10, c = w / 2, J = () => (rnd() - 0.5) * 3.2;
+  const stroke = (pts, close) => { g.strokeStyle = "rgba(38,36,34,.82)"; g.lineCap = g.lineJoin = "round"; for (let n = 0; n < 2; n++) { g.lineWidth = 3.4 - n * 1.4; g.beginPath(); pts.forEach(([x, y], i) => { const q = [c + x * S + J(), c - y * S + J()]; i ? g.lineTo(...q) : g.moveTo(...q); }); if (close) g.closePath(); g.stroke(); } };
+  const circ = (r) => stroke(Array.from({ length: 73 }, (_, i) => pol(r * (1 + 0.004 * Math.sin(i * 0.6)), i * 5 * D2R)));
+  circ(RO); circ(2.06); circ(0.5); const pts = []; bore({ moveTo: (x, y) => pts.push([x, y]), lineTo: (x, y) => pts.push([x, y]) }); stroke(pts, true);
+  for (let i = 0; i < 10; i++) { const a = (i * 36 - 15.5) * D2R, b = (i * 36 + 15.5) * D2R; stroke([pol(2.06, a), pol(2.31, a), pol(2.31, (a + b) / 2), pol(2.31, b), pol(2.06, b)]); }
+  g.fillStyle = "rgba(179,18,27,.9)"; g.font = "600 34px 'Segoe Print','Comic Sans MS',cursive"; g.textAlign = "center";
+  for (let i = 0; i < 10; i++) { const [x, y] = pol(1.7, i * 36 * D2R); g.fillText(i % 2 ? "N" : "S", c + x * S, c - y * S + 12); }
+  g.textAlign = "left"; g.fillStyle = "rgba(38,36,34,.8)"; g.fillText("12 slot / 10 pole", 40, 70);
+});
+const paperMat = new THREE.MeshBasicMaterial({ map: sketch, transparent: true, color: 0xd8d4cc });
+const paper = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), paperMat); mo.add(paper);
+
+/* ---------- 라벨 등록 ---------- */
+const prog = {};
+const inS = (k, a, b) => () => cur === k && prog[k] > a && prog[k] < b;
+label(joint, [-0.75, 0, 0], "4번 모듈 뒤 단선", "Break after module 4", inS("pv", 0.3, 0.98), true);
+label(rsd, [0, 2.5, 0], "전력 차단", "Power shut down", inS("pv", 0.66, 0.99));
+label(part.cap, [0, 0.5, 0], "입력 커패시터", "Input capacitor", inS("dc", 0.62, 0.99));
+label(part.fet, [0, 0.62, 0], "1차측 스위치", "Primary switches", inS("dc", 0.62, 0.99));
+label(tr.top, [0, 0.62, 0], "고주파 변압기", "High-frequency transformer", inS("dc", 0.66, 0.99));
+label(part.sr, [0, -0.1, 1.0], "동기정류기", "Synchronous rectifier", inS("dc", 0.7, 0.99));
+label(part.ind, [0.1, 0.5, 0], "출력 인덕터", "Output inductor", inS("dc", 0.74, 0.99));
+label(battNew, [0, 0.5, 0], "배터리 교환", "Battery swap", () => cur === "uam" && prog.uam > 0.1 && battNew.visible);
+label(stator, [-3.2, 3.4, 1.5], "고정자와 권선", "Stator and windings", inS("motor", 0.5, 0.7));
+label(rotor, [0, 2.8, 1.3], "회전자와 영구자석", "Rotor and magnets", inS("motor", 0.5, 0.7));
+label(mo, [0, -4.5, 1.6], "자속 분포 개념도", "Flux illustration", inS("motor", 0.84, 1.01));
+
+/* ---------- 카메라 경로: [구간, 구간 안 위치, 카메라, 바라보는 점] ---------- */
+const at = (k, p) => [X[k] + p[0], p[1], p[2]];
+const keys = [
+  ["hero", 0, "pv", [-25, 12, 30], [11, 0.5, -5]], ["hero", 1, "pv", [-15, 7, 24], [3, 1.5, 0]],
+  ["pv", 0, "pv", [-7, 5, 17], [0.5, 1.4, 0]], ["pv", 0.45, "pv", [4.5, 3.6, 14], [3.0, 1, 1.4]], ["pv", 1, "pv", [10, 5.4, 18], [6.6, 1.3, 0.6]],
+  ["dc", 0, "dc", [-10, 5.5, 20], [0, 3.4, 0]], ["dc", 0.28, "dc", [-3, 4.6, 12], [0, 3.6, 1.5]], ["dc", 0.62, "dc", [-4.6, 9.4, 16.6], [0.2, 4.7, 6]], ["dc", 1, "dc", [3.6, 8.8, 17], [0.2, 4.7, 6]],
+  ["uam", 0, "uam", [-26, 12, 31], [-2, 1, -2]], ["uam", 0.45, "uam", [-19, 7, 21], [-7, 2, 0]], ["uam", 1, "uam", [6, 9, 27], [3, 1.6, -3]],
+  ["motor", 0, "motor", [0, 5.2, 21], [0, 4.9, 0]], ["motor", 0.18, "motor", [0, 5.2, 18.5], [0, 4.9, 0]], ["motor", 0.58, "motor", [12, 8.4, 17], [0, 4.6, 1.6]], ["motor", 0.84, "motor", [2.5, 5.8, 18.5], [0, 4.8, 0]], ["motor", 1, "motor", [-1.5, 5.4, 18.5], [0, 4.8, 0]],
+].map(([s, a, k, c, t]) => ({ s, a, c: new THREE.Vector3(...at(k, c)), t: new THREE.Vector3(...at(k, t)) }));
+
+const stage = $(".st-stage"), story = $("#story"), secs = [...story.querySelectorAll("section")];
+let W, H, narrow, cur = "hero", sy = scrollY;
+const layout = () => {
+  W = stage.clientWidth; H = stage.clientHeight; narrow = W <= 820;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 1.5 : 1.75)); renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.fov = narrow ? 60 : W / H < 1.4 ? 42 : 35;
+  if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
+  camera.updateProjectionMatrix();
+  for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
+  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; }
+};
+addEventListener("resize", layout); layout();
+
+const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), v = new THREE.Vector3(), clock = new THREE.Clock();
+const rail = [...document.querySelectorAll(".st-rail a")];
+
+const frame = () => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = still ? time : (time += dt);
+  sy = still ? scrollY : THREE.MathUtils.lerp(sy, scrollY, 1 - Math.exp(-dt * 7));
+  if (story.getBoundingClientRect().bottom < 0) return; // 3D가 가려지면 그리지 않음
+  let i = 0; while (i < keys.length - 2 && sy > keys[i + 1].y) i++;
+  const A = keys[i], B = keys[i + 1], f = ramp(sy, A.y, B.y);
+  pos.lerpVectors(A.c, B.c, f); tgt.lerpVectors(A.t, B.t, f); camera.position.copy(pos); camera.lookAt(tgt);
+  for (const s of secs) { prog[s.id] = clamp((sy - s._t) / s._h); if (sy >= s._t - H * 0.5) cur = s.id; }
+  sun.target.position.copy(tgt); sun.position.set(tgt.x - 14, 26, tgt.z + 16);
+  rail.forEach((a) => a.classList.toggle("on", a.hash === "#" + cur));
+  for (const m of flows) m.uniforms.t.value = t * 0.7;
+
+  { // 태양광
+    const p = prog.pv, brk = ramp(p, 0.26, 0.34), off = ramp(p, 0.62, 0.68), pulse = 0.65 + 0.35 * Math.sin(t * 6);
+    strA.material.uniforms.on.value = 1 - off; strB.material.uniforms.on.value = 1 - Math.max(brk, off);
+    joint.visible = brk < 0.05; faultMat.opacity = brk * (1 - off * 0.55) * pulse; faultLight.intensity = 26 * brk * (1 - off * 0.7) * pulse;
+    panels.forEach((m, k) => (m.emissiveIntensity = k === 3 ? 0.55 * brk * pulse : 0));
+    led.material.color.set(off > 0.5 ? 0x58d68a : 0xffa04a);
+  }
+  { // 전원장치: 랙에서 빠져나와 돌고, 열리고, 떠오름
+    const p = prog.dc, out = ramp(p, 0.14, 0.34), turn = ramp(p, 0.3, 0.5), ex = ramp(p, 0.48, 0.7);
+    psu.position.set(0, 3.42 + turn * 0.45, 0.12 + out * 4 + turn * 1.9);
+    psu.rotation.y = (Math.PI / 2) * (1 - turn) + turn * (0.22 - ramp(p, 0.7, 1) * 0.44);
+    const s = THREE.MathUtils.lerp(0.72, 1.32, turn); psu.scale.set(s, s, THREE.MathUtils.lerp(0.225, 1.32, turn));
+    for (const k in part) part[k].position.y = base[k] + (lift[k] || 0) * ex;
+    tr.top.position.y = ex * 0.62; tr.bot.position.y = -ex * 0.5;
+    psuFaces.visible = ex < 0.1; psuLight.intensity = 60 * turn; fan.rotation.x = t * 9;
+  }
+  if (cur === "uam" || Math.abs(pos.x - X.uam) < 60) { // 비행 → 배터리 교환 → 복귀
+    if (!still) wave(t);
+    drones.forEach((d, k) => {
+      const r = routes[k ? 1 : 0], c = (t / 15 + 0.15 + k * 0.4) % 1, fly = c < 0.36 ? ramp(c, 0, 0.36) : c < 0.5 ? 1 : c < 0.86 ? 1 - ramp(c, 0.5, 0.86) : 0;
+      const air = fly > 0 && fly < 1; r.getPoint(fly, d.g.position); r.getTangent(fly, v); d.g.rotation.y = Math.atan2(v.x, v.z) + (c >= 0.5 ? Math.PI : 0);
+      d.g.rotation.x = air ? 0.12 * Math.sin(fly * Math.PI) : 0; d.cargo.visible = c < 0.42 || c > 0.95;
+      d.rot.forEach((q, n) => (q.rotation.y += (air ? 28 : 5) * dt * (n % 2 ? 1 : -1)));
+      if (!k) {
+        const w = clamp((c - 0.86) / 0.14), on = !air && c >= 0.86; battOld.visible = battNew.visible = on;
+        battOld.position.copy(pads[0]).add(v.set(-0.4 - 2 * ramp(w, 0, 0.45), 0.35, 0.9)); battNew.position.copy(pads[0]).add(v.set(2.4 - 2 * ramp(w, 0.45, 0.9), 0.35, 0.9));
+      }
+    });
+  }
+  { // 전동기: 손그림 → 돌출 → 분해 → 결합 후 자속
+    const p = prog.motor, grow = ramp(p, 0.16, 0.36), ex = ramp(p, 0.4, 0.54) * (1 - ramp(p, 0.68, 0.8)), fx = ramp(p, 0.8, 0.88), spin = ramp(p, 0.8, 0.9);
+    solid.visible = grow > 0; solid.scale.z = Math.max(grow, 0.001); solid.position.z = 0.02;
+    rotor.position.z = ex * 4.6; rotor.rotation.z += dt * 0.5 * spin * (still ? 0 : 1);
+    paperMat.opacity = 1 - ramp(p, 0.2, 0.32); paper.visible = paperMat.opacity > 0; paper.position.z = -LZ / 2 * grow - 0.05 + 0.1 * (1 - grow);
+    fluxMat.uniforms.op.value = fx * 0.94; flux.visible = fx > 0; fluxMat.uniforms.rot.value = rotor.rotation.z;
+  }
+  renderer.render(scene, camera);
+
+  for (const l of labels) {
+    const on = l.show(); l.el.classList.toggle("on", on); if (!on) continue;
+    l.obj.localToWorld(v.copy(l.off)).project(camera);
+    const hw = l.el.offsetWidth / 2 + 6;
+    l.el.style.transform = `translate(${clamp(((v.x + 1) / 2) * W, hw, W - hw)}px,${((1 - v.y) / 2) * H}px) translate(-50%,-50%)`;
+  }
+};
+renderer.setAnimationLoop(frame);

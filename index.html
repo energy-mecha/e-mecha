@@ -19,8 +19,56 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three-room":"./assets/vendor/RoomEnvironment.js"}}</script>
 </head>
 <body data-page="home">
+<!-- 3D 첫 화면: assets/js/story.js · assets/css/story.css -->
+<div id="story">
+<script>document.getElementById("story").classList.add("on")</script>
+<div class="st-stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="st-labels" aria-hidden="true"></div>
+  <nav class="st-rail" aria-label="3D scenes">
+    <a href="#pv"><span lang="ko">태양광</span><span lang="en">Solar</span></a>
+    <a href="#dc"><span lang="ko">데이터센터</span><span lang="en">Data center</span></a>
+    <a href="#uam"><span lang="ko">UAM</span><span lang="en">UAM</span></a>
+    <a href="#motor"><span lang="ko">전동기</span><span lang="en">Motor</span></a>
+  </nav>
+  <button type="button" class="st-motion"><span lang="ko">움직임</span><span lang="en">Motion</span></button>
+  <a class="st-skip" href="#main"><span lang="ko">3D 건너뛰기</span><span lang="en">Skip 3D</span> ↓</a>
+  <small class="st-note"><span lang="ko">3D 모형과 자속 색은 이해를 돕기 위한 개념도입니다.</span><span lang="en">3D models and flux colors are illustrations.</span></small>
+</div>
+  <section id="hero" style="height:120vh"><div class="st-txt">
+    <h2><span lang="ko">에너지를 바꾸어<br>움직임을 만듭니다</span><span lang="en">We turn energy<br>into motion</span></h2>
+    <p><span lang="ko">국립순천대학교 전기공학과 에너지메카트로닉스연구실. 태양광에서 전력변환기, 데이터센터, 도심항공, 전동기까지 전기가 흐르는 길을 따라가 보세요.</span><span lang="en">Energy Mechatronics Lab., Sunchon National University. Follow the current from solar panels through converters, data centers and air mobility to the electric motor.</span></p>
+  </div></section>
+
+  <section id="pv" style="height:180vh"><div class="st-txt">
+    <h2><span lang="ko">끊어진 곳을 찾고<br>전기를 차단합니다</span><span lang="en">Find the break,<br>cut the power</span></h2>
+    <p><span lang="ko">태양광 모듈 사이의 단선 위치를 기생 커패시턴스로 모듈 단위까지 찾아냅니다. 이상이 생기면 전력을 자동으로 차단하는 안전 시스템으로 이어집니다.</span><span lang="en">Parasitic capacitance reveals which module a broken string cable sits behind. The same signal can trigger an automatic power shutdown.</span></p>
+    <a class="st-go" href="research.html#pv"><span lang="ko">태양광 연구 보기</span><span lang="en">See solar research</span></a>
+  </div></section>
+
+  <section id="dc" style="height:260vh"><div class="st-txt">
+    <h2><span lang="ko">서버 랙 속<br>전원장치를 열면</span><span lang="en">Inside a server<br>power supply</span></h2>
+    <p><span lang="ko">AI 데이터센터의 전력은 수많은 DC-DC 컨버터를 거칩니다. 우리는 PSFB 컨버터의 경부하 효율과 동기정류기 제어, DAB 컨버터의 고주파 변압기 설계를 연구합니다.</span><span lang="en">Power in an AI data center passes through many DC-DC converters. We study light-load efficiency and synchronous-rectifier control of PSFB converters, and high-frequency transformers for DAB converters.</span></p>
+    <a class="st-go" href="research.html#psfb"><span lang="ko">전력변환 연구 보기</span><span lang="en">See converter research</span></a>
+  </div></section>
+
+  <section id="uam" style="height:180vh"><div class="st-txt">
+    <h2><span lang="ko">바람을 따져<br>섬과 섬을 잇습니다</span><span lang="en">Linking islands,<br>wind permitting</span></h2>
+    <p><span lang="ko">남해 도서지역의 실측 바람으로 드론 물류의 운항 가능 여부와 비행 에너지를 계산하고, 배터리 교환 시설의 규모를 정합니다.</span><span lang="en">Using measured sea wind, we evaluate when logistics drones can fly, how much energy each leg takes, and how much battery-swap capacity the network needs.</span></p>
+    <a class="st-go" href="research.html#uam"><span lang="ko">UAM 연구 보기</span><span lang="en">See UAM research</span></a>
+  </div></section>
+
+  <section id="motor" style="height:260vh"><div class="st-txt">
+    <h2><span lang="ko">손그림 한 장이<br>전동기가 됩니다</span><span lang="en">From a hand sketch<br>to a motor</span></h2>
+    <p><span lang="ko">연구실에서 개발한 SketchMax는 손으로 그린 단면을 AI로 읽어 2D 유한요소 해석까지 이어 줍니다.</span><span lang="en">SketchMax, developed in our lab, reads a hand-drawn cross-section with AI and carries it through to a 2D finite element analysis.</span></p>
+    <a class="st-go" href="sketchmax.html"><span lang="ko">SketchMax 보기</span><span lang="en">See SketchMax</span></a>
+  </div></section>
+</div>
+
 <main id="main">
 
   <h1 class="sr-only">Energy Mechatronics Lab.</h1>
@@ -137,5 +185,6 @@
 <script src="assets/js/content.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
+<script type="module" src="assets/js/story.js" onerror="document.getElementById('story').classList.remove('on')"></script>
 </body>
 </html>
