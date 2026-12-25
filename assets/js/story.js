@@ -1,4 +1,4 @@
-// 첫 화면 3D: 스크롤에 따라 태양광 → 컨버터 → 데이터센터 → UAM → 전동기로 카메라가 이동
+// 첫 화면 3D: 스크롤에 따라 태양광 → 컨버터 → 데이터센터 → UAM → 전동기 → IH 밥솥으로 카메라가 이동
 import * as THREE from "three";
 import { RoomEnvironment } from "three-room";
 
@@ -60,7 +60,7 @@ const canvasTex = (w, h, draw) => {
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-const X = { pv: 0, dab: 29, dc: 60, uam: 132, motor: 205 };
+const X = { pv: 0, dab: 29, dc: 60, uam: 132, motor: 205, ih: 270 };
 
 const floor = add(scene, new THREE.PlaneGeometry(700, 400), mat(0x1d1b18, 0.95), 100, -0.02, 0);
 floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
@@ -90,6 +90,7 @@ const tube = (parent, pts, r, n, seg = 200) => {
 };
 tube(scene, [[9, 0.12, 3.2], [17, 0.12, 3], [24, 0.12, 0.4], [27, 0.12, 0]], 0.09, 5);
 tube(scene, [[31.4, 0.12, 0], [38, 0.12, 1], [48, 0.12, 4.4], [60, 0.12, 4.2], [76, 0.12, 4.6], [92, 0.14, 9], [108, 0.16, 13], [124, 0.16, 12.5], [140, 0.16, 13], [160, 0.16, 11], [180, 0.12, 6], [196, 0.12, 0.6], [201, 0.12, -0.5]], 0.09, 40, 500);
+tube(scene, [[209, 0.12, -0.5], [220, 0.12, 2], [240, 0.12, 3], [256, 0.12, 0.5], [265.5, 0.12, 0]], 0.09, 13);
 
 /* ---------- 1. 태양광 ---------- */
 const pv = group(scene, X.pv);
@@ -320,6 +321,61 @@ const sketch = canvasTex(1024, 1024, (g, w) => {
 const paperMat = new THREE.MeshBasicMaterial({ map: sketch, transparent: true, color: 0xd8d4cc });
 const paper = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), paperMat); mo.add(paper);
 
+/* ---------- 5. IH 밥솥: 앞에서부터 잘라 단면을 보임. 단위 mm, 자속 · 발열 · 대류는 개념도 ---------- */
+const IS = 0.04, ih = group(scene, X.ih, 46 * IS + 0.02, 0); ih.scale.setScalar(IS);
+renderer.localClippingEnabled = true;
+const cutP = new THREE.Plane(new THREE.Vector3(0, 0, -1), 99);
+const cutM = (c, ro, me, o = {}) => mat(c, ro, me, { side: THREE.DoubleSide, clippingPlanes: [cutP], clipShadows: true, ...o });
+const lathe = (pts, m, y = 0) => add(ih, new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 96), m, 0, y, 0);
+const cream = cutM(0xe9e5da, 0.42, 0.05);
+const dome = (h) => Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * Math.PI / 2; return [135 * Math.cos(a), 154 + h * Math.sin(a)]; });
+lathe([[0, -45], [135, -45], [135, 150]], cream); lathe([[130, 150], [130, -40], [0, -40]], cutM(0x2a2926, 0.8, 0.1));
+lathe([[0, 154], ...dome(34)], cream); lathe([[135.6, 149], [135.6, 155]], cutM(0xb3121b, 0.4, 0.1));
+const potArc = (a, b) => Array.from({ length: 21 }, (_, i) => { const q = (i / 20) * Math.PI / 2; return [80 + a * Math.sin(q), 55 - b * Math.cos(q)]; });
+const potM = cutM(0x9a9c9f, 0.36, 0.8);
+lathe([[0, 0], ...potArc(29, 55), [109, 145], [104, 145], ...potArc(24, 50).reverse(), [0, 5]], potM);
+const ihWire = [...Array.from({ length: 9 }, (_, i) => [25 + i * 3.7, -9]), ...Array.from({ length: 8 }, (_, i) => { const q = 0.36 + i * 0.075; return [80 + 38 * Math.sin(q), 55 - 64 * Math.cos(q)]; })];
+const ihCu = cutM(0xc8743a, 0.32, 0.9);
+for (const [r, y] of ihWire) add(ih, new THREE.TorusGeometry(r, 1.35, 8, 80).rotateX(Math.PI / 2), ihCu, 0, y, 0);
+const mfcs = [Math.PI, Math.PI / 3, -Math.PI / 3].map((a) => { const g = group(ih); g.rotation.y = a; return box(g, 44, 7, 14, cutM(0x55545a, 0.7, 0.1), 41, -17, 0); });
+const surf = add(ih, new THREE.CircleGeometry(103.5, 64).rotateX(-Math.PI / 2), cutM(0xcfdfe4, 0.2, 0), 0, 100, 0); surf.castShadow = false;
+const ihPanel = add(ih, new THREE.CylinderGeometry(136, 136, 46, 24, 1, true, -0.36, 0.72), cutM(0xffffff, 0.3, 0.1, { map: canvasTex(512, 240, (g, w, h) => { g.fillStyle = "#1b1a18"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffb070"; g.font = "700 120px sans-serif"; g.textAlign = "center"; g.fillText("IH", w / 2, 160); }) }), 0, 95, 0);
+const ihMat = new THREE.ShaderMaterial({
+  uniforms: { cut: { value: 140 }, em: { value: 0 }, heat: { value: 0 }, conv: { value: 0 }, t: { value: 0 }, wire: { value: ihWire.map(([a, b]) => new THREE.Vector2(a, b)) } },
+  transparent: true, vertexShader: "varying vec2 p;void main(){p=position.xy+vec2(0.,70.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec2 p;uniform float cut,em,heat,conv,t;uniform vec2 wire[17];
+  float R(float y,float a,float b){float k=clamp((55.-y)/b,0.,1.);return 80.+a*sqrt(1.-k*k);}
+  vec3 hot(float x){x=clamp(x,0.,1.);vec3 a=vec3(.62,.63,.65),b=vec3(1.,.72,.25),c=vec3(.92,.16,.05);return x<.4?mix(a,b,x/.4):mix(b,c,(x-.4)/.6);}
+  void main(){float r=length(vec2(p.x,cut)),y=p.y;vec2 q=vec2(r,y);
+    vec3 c;float al=1.,lid=r<135.?34.*sqrt(1.-r*r/18225.):0.;
+    if(r>135.||y<-45.)discard;
+    if(y>=154.){if(y>154.+lid)discard;c=y<158.||y>150.+lid?vec3(.80,.78,.73):vec3(.20,.19,.18);}
+    else if(y>150.)discard;
+    else if(r>130.||y<-40.)c=vec3(.80,.78,.73);
+    else{
+      bool o=y>0.&&y<145.&&r<R(y,29.,55.),n=y>5.&&r<R(y,24.,50.);
+      if(o&&!n){float g=exp(-pow((r-45.)/21.,2.))*step(y,12.)+.42*exp(-pow(length(q-vec2(94.,8.))/15.,2.))+.08;c=hot(g*heat);}
+      else if(o){if(y>100.)discard;
+        float d=min(y-5.,R(y,24.,50.)-r),h=.9*exp(-d/9.)*(1.-.7*smoothstep(60.,95.,r))+.8*conv*(1.-smoothstep(12.,mix(56.,34.,clamp(y/60.,0.,1.)),r+4.*sin(y*.09-t*2.)));
+        c=mix(vec3(.05,.17,.30),vec3(.96,.55,.22),clamp(h*heat,0.,.85))+.05*conv*heat;}
+      else{float dw=1e3,A=0.;for(int i=0;i<17;i++){vec2 w=wire[i];dw=min(dw,length(q-w));
+          vec2 m=i<9?vec2(w.x,-w.y):w+2.*(9.)*normalize(vec2(80.,55.)-w);A+=log(length(q-m)/max(length(q-w),1.));}
+        if(dw<1.35)c=vec3(.95,.55,.25);
+        else if(p.x<0.&&cut<7.&&r>19.&&r<63.&&y<-13.5&&y>-20.5)c=vec3(.42,.42,.46);
+        else{if(em<.01)discard;float v=A*1.5*r*r/(r*r+500.),w=fwidth(v)+1e-4,l=(1.-smoothstep(.4*w,1.6*w,abs(fract(v)-.5)))*(1.-smoothstep(.35,.7,w));
+          c=vec3(.35,.85,.95);al=l*em*(.45+.55*abs(sin(t*2.2)));if(al<.01)discard;}}
+    }
+    gl_FragColor=vec4(c,al);
+    #include <colorspace_fragment>
+  }`,
+});
+const ihCap = new THREE.Mesh(new THREE.PlaneGeometry(280, 240), ihMat); ihCap.position.y = 70; ih.add(ihCap); // 도형 중심이 y=70
+// 쌀알: 가마솥처럼 가운데로 올라와 벽을 따라 내려가는 순환 (단면 바로 앞에 표시)
+const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6).scale(2.6, 1.05, 1.05), mat(0xf6f1e2, 0.5), 150), grainP = Array.from({ length: 150 }, () => [Math.sqrt(rnd()) * 0.92 + 0.08, rnd() * 6.283, 0.8 + rnd() * 0.4]);
+grains.frustumCulled = false; ih.add(grains);
+const gm = new THREE.Object3D();
+const stir = (t) => { grainP.forEach(([a, f, w], i) => { const q = f - t * w * (1.25 - 0.5 * a), s = i % 2 ? 1 : -1; gm.position.set(s * (54 + a * 42 * Math.cos(q)), 52 + a * 41 * Math.sin(q), 1.6); gm.rotation.z = s * (q + Math.PI / 2); gm.updateMatrix(); grains.setMatrixAt(i, gm.matrix); }); grains.instanceMatrix.needsUpdate = true; };
+
 /* ---------- 라벨 등록 ---------- */
 const prog = {};
 const inS = (k, a, b) => () => cur === k && prog[k] > a && prog[k] < b;
@@ -336,6 +392,12 @@ label(stator, [-3.2, 3.4, 1.5], "고정자와 권선", "Stator and windings", in
 label(rotor, [0, 2.8, 1.3], "회전자와 영구자석", "Rotor and magnets", inS("motor", 0.5, 0.7));
 label(mo, [0, -4.5, 1.6], "자속 분포 개념도", "Flux illustration", inS("motor", 0.84, 1.01));
 
+label(ih, [104, 14, 0], "IH 코일", "IH coil", inS("ih", 0.34, 1.01));
+label(ih, [-41, -30, 0], "페라이트", "Ferrite", inS("ih", 0.34, 1.01));
+label(ih, [-104, -28, 0], "전자장", "Magnetic field", inS("ih", 0.42, 1.01));
+label(ih, [0, -2, 0], "열", "Heat", inS("ih", 0.56, 1.01));
+label(ih, [0, 112, 0], "대류", "Convection", inS("ih", 0.7, 1.01));
+
 /* ---------- 카메라 경로: [구간, 구간 안 위치, 카메라, 바라보는 점] ---------- */
 const at = (k, p) => [X[k] + p[0], p[1], p[2]];
 const keys = [
@@ -344,6 +406,7 @@ const keys = [
   ["dc", 0, "dc", [-10, 5.5, 20], [0, 3.4, 0]], ["dc", 0.28, "dc", [-3, 4.6, 12], [0, 3.6, 1.5]], ["dc", 0.62, "dc", [-4.6, 9.4, 16.6], [0.2, 4.7, 6]], ["dc", 1, "dc", [3.6, 8.8, 17], [0.2, 4.7, 6]],
   ["uam", 0, "uam", [-26, 12, 31], [-2, 1, -2]], ["uam", 0.45, "uam", [-19, 7, 21], [-7, 2, 0]], ["uam", 1, "uam", [6, 9, 27], [3, 1.6, -3]],
   ["motor", 0, "motor", [0, 5.2, 21], [0, 4.9, 0]], ["motor", 0.18, "motor", [0, 5.2, 18.5], [0, 4.9, 0]], ["motor", 0.58, "motor", [12, 8.4, 17], [0, 4.6, 1.6]], ["motor", 0.84, "motor", [2.5, 5.8, 18.5], [0, 4.8, 0]], ["motor", 1, "motor", [-1.5, 5.4, 18.5], [0, 4.8, 0]],
+  ["ih", 0, "ih", [-15, 9, 24], [0, 4.4, 0]], ["ih", 0.35, "ih", [-6, 7.5, 21.5], [0.4, 4.6, 0]], ["ih", 0.7, "ih", [0.6, 6, 21.5], [0.6, 4.7, 0]], ["ih", 1, "ih", [2.6, 6.2, 21.5], [0.6, 4.7, 0]],
 ].map(([s, a, k, c, t]) => ({ s, a, c: new THREE.Vector3(...at(k, c)), t: new THREE.Vector3(...at(k, t)) }));
 
 const stage = $(".st-stage"), story = $("#story"), secs = [...story.querySelectorAll("section")];
@@ -355,7 +418,7 @@ const layout = () => {
   if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
   camera.updateProjectionMatrix();
   for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
-  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; }
+  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.c.z = narrow ? 25.5 : 21.5; k.t.y = narrow ? 3.4 : 4.7; } }
 };
 addEventListener("resize", layout); layout();
 
@@ -410,6 +473,12 @@ const frame = () => {
     rotor.position.z = ex * 4.6; rotor.rotation.z += dt * 0.5 * spin * (still ? 0 : 1);
     paperMat.opacity = 1 - ramp(p, 0.2, 0.32); paper.visible = paperMat.opacity > 0; paper.position.z = -LZ / 2 * grow - 0.05 + 0.1 * (1 - grow);
     fluxMat.uniforms.op.value = fx * 0.94; flux.visible = fx > 0; fluxMat.uniforms.rot.value = rotor.rotation.z;
+  }
+  { // IH 밥솥: 자르기 → 전자장 → 열 → 대류
+    const p = prog.ih, c = 140 * (1 - ramp(p, 0.1, 0.34)), u = ihMat.uniforms;
+    cutP.constant = c * IS; ihCap.position.z = c; u.cut.value = c; u.t.value = t;
+    u.em.value = ramp(p, 0.38, 0.48); u.heat.value = ramp(p, 0.52, 0.64); u.conv.value = ramp(p, 0.66, 0.78);
+    grains.visible = c < 1; if (cur === "ih") stir(t * u.conv.value);
   }
   renderer.render(scene, camera);
 
