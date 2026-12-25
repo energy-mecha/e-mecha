@@ -164,7 +164,7 @@ const transformer = (parent) => {
   return { body: g, insert: box(g, 0.21, 0.54, 0.12, M.insert, 0, 0.02, 0.315) }; // 1차 · 2차 권선 사이에 꽂는 코어
 };
 
-/* ---------- 지나가는 DAB 컨버터 ---------- */
+/* ---------- 반도체변압기(SST): DAB 셀을 쌓아 HVDC → MVDC → LVDC 를 이음. 셀 하나가 앞으로 나와 확대됨 ---------- */
 const dab = group(scene, X.dab);
 box(dab, 5, 0.3, 3, M.dark, 0, 0.15, 0); logo(dab, "plate", 1.3, 0, 0.15, 1.51);
 for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
@@ -173,6 +173,53 @@ for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
   for (let k = 0; k < 5; k++) box(dab, 0.03, 0.55, 0.9, M.steel, x - 0.2 + k * 0.1, 0.93, z);
 }
 const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); const dabTr = transformer(dabT);
+const dabLight = new THREE.PointLight(0xfff1de, 0, 18, 1.4); dabLight.position.set(-2, 9, 13);
+const sst = group(scene, X.dab); sst.add(dabLight);
+const cells = [], beams = [], im4 = new THREE.Matrix4();
+const many = (geo, m, list) => { const o = new THREE.InstancedMesh(geo, m, list.length); list.forEach((q, i) => o.setMatrixAt(i, q)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; sst.add(o); };
+const beam = (a, b, w = 0.07) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); beams.push(new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()), new THREE.Vector3(w, d.length(), w))); };
+const insul = (x, y, z, h) => { cyl(sst, 0.09, h, M.white, x, y + h / 2, z, 12); for (let i = 0; i < 4; i++) cyl(sst, 0.19, 0.07, M.white, x, y + h * (0.2 + i * 0.2), z, 16); };
+const CW = 1.75, CH = 1.2, cellAt = (x, z, cols, i, j) => [x + (i - (cols - 1) / 2) * CW, 1.4 + j * CH, z];
+const stack = (x, z, cols, rows, skip) => {
+  const w = cols * CW / 2 + 0.08, top = 0.8 + rows * CH;
+  for (const a of [-w, w]) for (const b of [-0.6, 0.6]) { insul(x + a, 0, z + b, 0.75); beam([x + a, 0.75, z + b], [x + a, top, z + b], 0.12); }
+  for (let j = 0; j <= rows; j++) for (const b of [-0.6, 0.6]) beam([x - w, 0.8 + j * CH, z + b], [x + w, 0.8 + j * CH, z + b], 0.09);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (skip !== j * cols + i) cells.push(cellAt(x, z, cols, i, j));
+  box(sst, w * 2 + 0.1, 0.5, 0.1, M.dark, x, top + 0.3, z + 0.6); logo(sst, "plate", 2.2, x, top + 0.3, z + 0.66);
+  // 고압쪽 직렬 연결: 단을 지그재그로 지나감
+  const zig = []; for (let j = rows - 1; j >= 0; j--) for (const q of (rows - 1 - j) % 2 ? [1, 0.5, -0.5, -1] : [-1, -0.5, 0.5, 1]) zig.push([x + q * w, 0.92 + j * CH, z + 0.7]);
+  tube(sst, zig, 0.045, rows * 2, 260);
+};
+const SA = [-5.4, -12], SB = [0.5, 0]; stack(...SA, 4, 6); stack(...SB, 3, 4, 7);
+{ // 셀: 바닥판 · 방열판 · 변압기 · 삽입 코어
+  const put = (list) => cells.flatMap(([x, y, z]) => list.map(([a, b, c]) => im4.clone().makeTranslation(x + a, y + b, z + c)));
+  const B = (...q) => new THREE.BoxGeometry(...q);
+  many(B(1.5, 0.09, 0.95), M.dark, put([[0, -0.46, 0]])); many(B(0.56, 0.6, 0.3), M.ferrite, put([[0, -0.1, 0]]));
+  many(B(0.44, 0.34, 0.5), M.copper, put([[0, -0.1, 0.02]])); many(B(0.12, 0.36, 0.1), M.insert, put([[0, 0.12, 0.2]]));
+  many(B(0.34, 0.12, 0.8), M.black, put([[-0.53, -0.34, 0], [0.53, -0.34, 0]]));
+  many(B(0.03, 0.36, 0.8), M.steel, put([-0.67, -0.575, -0.48, -0.385, 0.385, 0.48, 0.575, 0.67].map((x) => [x, -0.1, 0])));
+}
+// 송전탑과 직류 선로 (+, - 두 가닥)
+const pylon = (x, z, h) => {
+  const at = (q, sx, sz) => { const k = 1.5 * (1 - q) + 0.3 * q; return [x + sx * k, h * q, z + sz * k]; }, L = [0, 0.22, 0.42, 0.6, 0.76, 0.9, 1], C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  C.forEach((c, i) => { const n = C[(i + 1) % 4]; beam(at(0, ...c), at(1, ...c), 0.11); for (let j = 1; j < L.length; j++) { beam(at(L[j], ...c), at(L[j], ...n)); beam(at(L[j - 1], ...c), at(L[j], ...n), 0.05); beam(at(L[j - 1], ...n), at(L[j], ...c), 0.05); } });
+  for (const s of [-1, 1]) { for (const b of [-0.35, 0.35]) { beam([x, h * 0.9, z + b], [x + s * 3.4, h * 0.86, z], 0.08); beam([x, h, z + b], [x + s * 3.4, h * 0.86, z], 0.06); } insul(x + s * 3.2, h * 0.86 - 1.3, z, 1.3); }
+};
+pylon(-9, -27, 14); pylon(-13, -50, 14);
+for (const s of [-1, 1]) {
+  tube(sst, [[-17 + s * 3.2, 10.8, -74], [-15 + s * 3.2, 9.6, -62], [-13 + s * 3.2, 10.7, -50], [-11 + s * 3.2, 9.3, -38], [-9 + s * 3.2, 10.7, -27], [-7.4 + s * 2.9, 9.6, -19], [SA[0] + s * 2.6, 8.6, -12]], 0.06, 14, 300);
+  tube(sst, [[-1.8, 7.4 + s * 0.35, -11.4], [-2.6, 6.8 + s * 0.35, -6], [-2.6, 6 + s * 0.3, -2.4], [-2.2, 5.3 + s * 0.2, 0]], 0.055, 5, 80);
+  box(sst, 0.1, 4.8, 0.16, M.copper, 3.32, 3.2, s * 0.3); // 저압쪽 병렬 모선
+  for (let j = 0; j < 4; j++) box(sst, 0.3, 0.07, 0.12, M.copper, 3.15, 1.1 + j * CH, s * 0.3);
+}
+insul(-2.6, 4.7, -6, 1.6); beam([-2.6, 0, -6], [-2.6, 4.7, -6], 0.2);
+// LVDC 부하: 전기차 충전기와 배터리
+tube(sst, [[3.4, 0.9, 0], [4.2, 0.12, 0], [4.9, 0.12, -1.6], [5.6, 0.12, -3.4], [8.4, 0.12, -3.6]], 0.07, 6);
+box(sst, 1, 2.5, 0.7, M.white, 5.4, 1.25, -4); box(sst, 0.62, 0.42, 0.03, new THREE.MeshBasicMaterial({ color: 0x58d68a }), 5.4, 1.95, -3.64); logo(sst, "clear", 1.05, 5.4, 1.35, -3.64);
+add(sst, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[5.9, 1.9, -3.9], [6.35, 1.3, -3.5], [6.3, 0.5, -3.3], [6.02, 0.9, -3.5], [5.92, 1.4, -3.7]].map((q) => new THREE.Vector3(...q))), 40, 0.045, 8), M.black);
+for (const x of [7.5, 9.2]) { box(sst, 1.6, 2.8, 1.3, M.white, x, 1.4, -4.4); for (let i = 0; i < 6; i++) box(sst, 1.3, 0.04, 0.02, M.dark, x, 0.5 + i * 0.16, -3.74); logo(sst, "clear", 1.4, x, 2.2, -3.74); }
+many(new THREE.CylinderGeometry(0.5, 0.5, 1, 6), M.steel, beams);
+const cell0 = new THREE.Vector3(...cellAt(...SB, 3, 1, 2)).add(new THREE.Vector3(X.dab, -0.5, 0)), cell1 = new THREE.Vector3(X.dab + 0.6, 2.4, 7.6);
 
 /* ---------- 2. 데이터센터 ---------- */
 const dc = group(scene, X.dc);
@@ -478,6 +525,14 @@ const prog = {};
 const inS = (k, a, b) => () => cur === k && prog[k] > a && prog[k] < b;
 label(joint, [-0.75, 0, 0], "4번 모듈 뒤 단선", "Break after module 4", inS("pv", 0.3, 0.98), true);
 label(rsd, [0, 2.5, 0], "전력 차단", "Power shut down", inS("pv", 0.66, 0.99));
+label(sst, [-9, 14.8, -27], "HVDC 송전", "HVDC transmission", inS("sst", 0.06, 0.46));
+label(sst, [-2.2, 8.1, -6], "MVDC 배전", "MVDC distribution", inS("sst", 0.06, 0.46));
+label(sst, [6.6, 3.5, -4], "LVDC 충전 · 저장", "LVDC charging, storage", inS("sst", 0.06, 0.46));
+label(sst, [0.5, 6.7, 0], "반도체변압기(SST)", "Solid-state transformer", inS("sst", 0.1, 0.5), true);
+label(dab, [-1.7, 1.75, 0], "1차측 브리지", "Primary bridge", inS("sst", 0.64, 1.01));
+label(dab, [1.7, 1.75, 0], "2차측 브리지", "Secondary bridge", inS("sst", 0.64, 1.01));
+label(dab, [0, 0.42, 1.2], "코어 삽입형 고주파 변압기", "Insert-core HFT", inS("sst", 0.64, 1.01));
+label(dab, [0, -0.45, 1.5], "DAB 셀", "DAB cell", inS("sst", 0.52, 1.01), true);
 label(part.cap, [0, 0.5, 0], "입력 커패시터", "Input capacitor", inS("dc", 0.62, 0.99));
 label(part.fet, [0, 0.62, 0], "1차측 스위치", "Primary switches", inS("dc", 0.62, 0.99));
 label(tr.body, [0, -0.45, 0.5], "코어 삽입형 고주파 변압기", "Insert-core HFT", inS("dc", 0.66, 0.99));
@@ -504,6 +559,7 @@ const at = (k, p) => [X[k] + p[0], p[1], p[2]];
 const keys = [
   ["hero", 0, "pv", [-25, 12, 30], [11, 0.5, -5]], ["hero", 1, "pv", [-15, 7, 24], [3, 1.5, 0]],
   ["pv", 0, "pv", [-7, 5, 17], [0.5, 1.4, 0]], ["pv", 0.45, "pv", [4.5, 3.6, 14], [3.0, 1, 1.4]], ["pv", 1, "pv", [10, 5.4, 18], [6.6, 1.3, 0.6]],
+  ["sst", 0, "dab", [-13, 10, 31], [0.6, 5.2, -5]], ["sst", 0.3, "dab", [-3, 8.6, 32], [0.6, 5.4, -4]], ["sst", 0.5, "dab", [3, 5, 17], [0.5, 3.6, 0]], ["sst", 0.7, "dab", [-3.4, 6.8, 21.4], [0.6, 3.4, 7.6]], ["sst", 1, "dab", [4.4, 7.2, 21], [0.6, 3.3, 7.6]],
   ["dc", 0, "dc", [-10, 5.5, 20], [0, 3.4, 0]], ["dc", 0.28, "dc", [-3, 4.6, 12], [0, 3.6, 1.5]], ["dc", 0.62, "dc", [-4.6, 9.4, 16.6], [0.2, 4.7, 6]], ["dc", 1, "dc", [3.6, 8.8, 17], [0.2, 4.7, 6]],
   ["uam", 0, "uam", [-26, 12, 31], [-2, 1, -2]], ["uam", 0.45, "uam", [-19, 7, 21], [-7, 2, 0]], ["uam", 1, "uam", [6, 9, 27], [3, 1.6, -3]],
   ["motor", 0, "motor", [0, 5.2, 21], [0, 4.9, 0]], ["motor", 0.18, "motor", [0, 5.2, 18.5], [0, 4.9, 0]], ["motor", 0.58, "motor", [12, 8.4, 17], [0, 4.6, 1.6]], ["motor", 0.84, "motor", [2.5, 5.8, 18.5], [0, 4.8, 0]], ["motor", 1, "motor", [-1.5, 5.4, 18.5], [0, 4.8, 0]],
@@ -522,7 +578,7 @@ const layout = () => {
   if (narrow) camera.setViewOffset(W, H, 0, H * 0.17, W, H); else camera.setViewOffset(W, H, -W * 0.17, 0, W, H);
   camera.updateProjectionMatrix();
   for (const s of secs) s._t = s.getBoundingClientRect().top + scrollY, s._h = s.offsetHeight - H;
-  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "ih" && k.a) { k.t.y = k.y0 - (narrow ? 1.3 : 0); k.c.copy(k.d).multiplyScalar(narrow ? 1.2 : 1).add(k.t); } }
+  for (const k of keys) { const s = $("#" + k.s); k.y = s._t + k.a * s._h; if (k.s === "sst") k.c.copy(k.d).multiplyScalar(narrow ? 1.35 : 1).add(k.t); if (k.s === "ih" && k.a) { k.t.y = k.y0 - (narrow ? 1.3 : 0); k.c.copy(k.d).multiplyScalar(narrow ? 1.2 : 1).add(k.t); } }
 };
 addEventListener("resize", layout); layout();
 
@@ -547,6 +603,11 @@ const frame = () => {
     joint.visible = brk < 0.05; faultMat.opacity = brk * (1 - off * 0.55) * pulse; faultLight.intensity = 26 * brk * (1 - off * 0.7) * pulse;
     panels.forEach((m, k) => (m.emissiveIntensity = k === 3 ? 0.55 * brk * pulse : 0));
     led.material.color.set(off > 0.5 ? 0x58d68a : 0xffa04a);
+  }
+  { // SST: 전체 → 셀 하나가 빠져나와 확대
+    const p = prog.sst, out = ramp(p, 0.42, 0.52), big = ramp(p, 0.48, 0.66);
+    dab.position.lerpVectors(cell0, cell1, big); dab.position.z = Math.max(dab.position.z, 1.6 * out); dab.scale.setScalar(0.3 + 0.85 * big);
+    dab.rotation.y = big * 0.22 * Math.sin(t * 0.5); dabLight.intensity = 46 * big;
   }
   { // 전원장치: 랙에서 빠져나와 돌고, 열리고, 떠오름
     const p = prog.dc, out = ramp(p, 0.14, 0.34), turn = ramp(p, 0.3, 0.5), ex = ramp(p, 0.48, 0.7);
