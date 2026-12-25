@@ -5,8 +5,8 @@ import { RoomEnvironment } from "three-room";
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ramp = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-// 기기의 "동작 줄이기" 설정을 따르되 버튼으로 바꿀 수 있음
-let still = matchMedia("(prefers-reduced-motion: reduce)").matches, time = 0;
+// 처음부터 움직임 (기기의 "동작 줄이기" 설정과 무관), 버튼으로 멈출 수 있음
+let still = false, time = 0;
 const motionBtn = $(".st-motion");
 const setStill = (s) => { still = s; motionBtn.setAttribute("aria-pressed", !s); };
 motionBtn.onclick = () => setStill(!still);
