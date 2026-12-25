@@ -553,6 +553,12 @@ grains.frustumCulled = false; ih.add(grains);
 const gm = new THREE.Object3D();
 const stir = (t) => { grainP.forEach(([a, f, w], i) => { const q = f - t * w * (1.25 - 0.5 * a), s = i % 2 ? 1 : -1; gm.position.set(s * (54 + a * 42 * Math.cos(q)), 52 + a * 41 * Math.sin(q), 1.6); gm.rotation.z = s * (q + Math.PI / 2); gm.updateMatrix(); grains.setMatrixAt(i, gm.matrix); }); grains.instanceMatrix.needsUpdate = true; };
 
+// 연말 장식: 이 날짜부터는 불러오지 않음. 주소에 ?xmas=on / ?xmas=off 를 붙이면 미리 보기
+const XMAS_END = "2027-02-01T00:00:00+09:00", xq = new URLSearchParams(location.search).get("xmas");
+let xmas = null;
+if (xq === "on" || (xq !== "off" && Date.now() < Date.parse(XMAS_END)))
+  import("./xmas.js").then((m) => { xmas = m.default({ THREE, scene, camera, pv, uam, sst, X, drones, M, mat, add, box, cyl, group, logo, tube, glow, canvasTex, ramp }); layout(); }).catch((e) => console.warn("xmas", e));
+
 /* ---------- 라벨 등록 ---------- */
 const prog = {};
 const inS = (k, a, b) => () => cur === k && prog[k] > a && prog[k] < b;
@@ -682,6 +688,7 @@ const frame = () => {
     grains.visible = c < 1; grains.position.z = SD * sp; stir(t * conv);
     lid.rotation.x = -1.85 * open; boil(t, Math.max(conv * 0.5, open), open);
   }
+  if (xmas) xmas(t, still);
   renderer.render(scene, camera);
 
   for (const l of labels) {
