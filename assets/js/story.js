@@ -45,7 +45,7 @@ const mat = (color, roughness = 0.6, metalness = 0, o = {}) => new THREE.MeshSta
 const M = {
   steel: mat(0xaeb0b2, 0.35, 0.85), dark: mat(0x23221f, 0.55, 0.4), black: mat(0x121211, 0.5, 0.3),
   copper: mat(0xc8743a, 0.32, 0.9), ferrite: mat(0x3b3a3c, 0.75, 0.1), pcb: mat(0x17402f, 0.6, 0.1),
-  gold: mat(0xd9a441, 0.3, 0.9), white: mat(0xe9e5da, 0.6), red: mat(0xb3121b, 0.45, 0.1), concrete: mat(0x8d897f, 0.9),
+  gold: mat(0xd9a441, 0.3, 0.9), white: mat(0xe9e5da, 0.6), litz: mat(0xdcc79a, 0.55, 0.2), insert: mat(0x1f8c96, 0.4, 0.15), red: mat(0xb3121b, 0.45, 0.1), concrete: mat(0x8d897f, 0.9),
 };
 const add = (parent, geo, m, x = 0, y = 0, z = 0) => {
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
@@ -123,18 +123,22 @@ const faultLight = new THREE.PointLight(0xff3020, 0, 9); faultLight.position.set
 const rsd = group(pv, 8.6, 0, 3); box(rsd, 1.1, 1.5, 0.6, M.white, 0, 1.25, 0); box(rsd, 0.12, 0.6, 0.12, M.steel, 0, 0.3, 0);
 const led = box(rsd, 0.7, 0.14, 0.05, new THREE.MeshBasicMaterial({ color: 0xffa04a }), 0, 1.6, 0.31);
 
-/* ---------- 변압기 (컨버터 · 전원장치에서 함께 사용) ---------- */
+/* ---------- 코어 삽입형 고주파 변압기 (컨버터 · 전원장치에서 함께 사용): research.html#dab 의 vit-model.png 구조 ---------- */
 const transformer = (parent) => {
-  const bot = group(parent), coil = group(parent), top = group(parent);
-  for (const [g, s] of [[bot, -1], [top, 1]]) {
-    box(g, 0.9, 0.14, 0.8, M.ferrite, 0, s * 0.33, 0);
-    for (const [x, w] of [[-0.39, 0.12], [0, 0.26], [0.39, 0.12]]) box(g, w, 0.26, 0.8, M.ferrite, x, s * 0.13, 0);
-  }
-  const rr = (s, w, h, r) => { s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
-  const s = rr(new THREE.Shape(), 0.32, 0.62, 0.14); s.holes.push(rr(new THREE.Path(), 0.145, 0.43, 0.03));
-  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2);
-  for (let i = 0; i < 7; i++) add(coil, geo, i % 3 === 1 ? M.white : M.copper, 0, -0.23 + i * 0.065, 0);
-  return { bot, coil, top };
+  const g = group(parent), D = 0.34;
+  for (const s of [-1, 1]) { box(g, 0.96, 0.13, D, M.ferrite, 0, s * 0.335, 0); box(g, 0.13, 0.54, D, M.ferrite, s * 0.415, 0, 0); }
+  box(g, 0.26, 0.54, D, M.ferrite, 0, 0, 0);
+  const poly = (S, pts) => { const o = new S(); pts.forEach(([x, z], i) => (i ? o.lineTo(x, -z) : o.moveTo(x, -z))); o.closePath(); return o; };
+  const winding = (out, inn, m, n) => { // 위에서 본 윤곽을 n단으로 쌓음
+    const sh = poly(THREE.Shape, out); sh.holes.push(poly(THREE.Path, inn));
+    const pitch = 0.48 / n, geo = new THREE.ExtrudeGeometry(sh, { depth: pitch * 0.86, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    for (let i = 0; i < n; i++) add(g, geo, m, 0, -0.24 + i * pitch, 0);
+  };
+  const ring = (x, b, f, c, w) => [[-x, -b], [x, -b], [x, c], [w, f], [-w, f], [-x, c]]; // 앞쪽(+z)이 볼록한 윤곽
+  winding(ring(0.2, 0.24, 0.24, 0.2, 0.17), ring(0.145, 0.185, 0.185, 0.17, 0.14), M.litz, 12);
+  winding(ring(0.33, 0.35, 0.49, 0.27, 0.21), ring(0.23, 0.26, 0.39, 0.24, 0.16), M.copper, 9);
+  for (const y of [-0.255, 0.255]) for (const x of [-0.24, 0.24]) for (const z of [-0.3, 0.33]) box(g, 0.14, 0.025, 0.2, M.white, x, y, z);
+  return { body: g, insert: box(g, 0.21, 0.54, 0.12, M.insert, 0, 0.02, 0.315) }; // 1차 · 2차 권선 사이에 꽂는 코어
 };
 
 /* ---------- 지나가는 DAB 컨버터 ---------- */
@@ -145,7 +149,7 @@ for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
   box(dab, 0.5, 0.35, 0.9, M.black, x, 0.48, z);
   for (let k = 0; k < 5; k++) box(dab, 0.03, 0.55, 0.9, M.steel, x - 0.2 + k * 0.1, 0.93, z);
 }
-const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); transformer(dabT);
+const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); const dabTr = transformer(dabT);
 
 /* ---------- 2. 데이터센터 ---------- */
 const dc = group(scene, X.dc);
@@ -196,7 +200,7 @@ P("tr", 0.42, 0, 0); const tr = transformer(part.tr); part.tr.scale.setScalar(0.
 P("sr", 1.02, -0.27, 0); box(part.sr, 0.22, 0.03, 1.25, M.copper, 0, 0.09, 0); for (let i = 0; i < 6; i++) box(part.sr, 0.18, 0.06, 0.15, M.black, 0, 0, -0.52 + i * 0.208);
 P("ind", 1.37, -0.08, 0); box(part.ind, 0.4, 0.42, 0.62, M.ferrite); for (const s of [-1, 1]) box(part.ind, 0.42, 0.3, 0.1, M.copper, 0, 0, s * 0.36);
 P("ocap", 1.74, -0.14, 0); for (let i = 0; i < 5; i++) { cyl(part.ocap, 0.11, 0.36, mat(0x262a36, 0.4), 0, 0, -0.52 + i * 0.26, 20); cyl(part.ocap, 0.1, 0.012, M.steel, 0, 0.185, -0.52 + i * 0.26, 20); }
-const lift = { tray: -0.75, lid: 2.9, fan: 0.35, cap: 0.75, emi: 0.6, fet: 1.15, tr: 1.0, sr: 0.55, ind: 1.0, ocap: 0.55 };
+const lift = { tray: -0.75, lid: 2.9, fan: 0.35, cap: 0.75, emi: 0.6, fet: 1.15, tr: 1.35, sr: 0.55, ind: 1.0, ocap: 0.55 };
 const base = Object.fromEntries(Object.entries(part).map(([k, g]) => [k, g.position.y]));
 const psuLight = new THREE.PointLight(0xfff1de, 0, 16, 1.4); psuLight.position.set(-2.5, 9, 10.5); dc.add(psuLight);
 const psuFaces = box(psu, 0.05, 0.05, 0.3, new THREE.MeshBasicMaterial({ color: 0xffb070 }), -2.06, -0.2, 0);
@@ -323,7 +327,8 @@ label(joint, [-0.75, 0, 0], "4번 모듈 뒤 단선", "Break after module 4", in
 label(rsd, [0, 2.5, 0], "전력 차단", "Power shut down", inS("pv", 0.66, 0.99));
 label(part.cap, [0, 0.5, 0], "입력 커패시터", "Input capacitor", inS("dc", 0.62, 0.99));
 label(part.fet, [0, 0.62, 0], "1차측 스위치", "Primary switches", inS("dc", 0.62, 0.99));
-label(tr.top, [0, 0.62, 0], "고주파 변압기", "High-frequency transformer", inS("dc", 0.66, 0.99));
+label(tr.body, [0, -0.45, 0.5], "코어 삽입형 고주파 변압기", "Insert-core HFT", inS("dc", 0.66, 0.99));
+label(tr.insert, [0, 0.38, 0], "삽입 코어", "Inserted core", inS("dc", 0.72, 0.99));
 label(part.sr, [0, -0.1, 1.0], "동기정류기", "Synchronous rectifier", inS("dc", 0.7, 0.99));
 label(part.ind, [0.1, 0.5, 0], "출력 인덕터", "Output inductor", inS("dc", 0.74, 0.99));
 label(battNew, [0, 0.5, 0], "배터리 교환", "Battery swap", () => cur === "uam" && prog.uam > 0.1 && battNew.visible);
@@ -382,7 +387,8 @@ const frame = () => {
     psu.rotation.y = (Math.PI / 2) * (1 - turn) + turn * (0.22 - ramp(p, 0.7, 1) * 0.44);
     const s = THREE.MathUtils.lerp(0.72, 1.32, turn); psu.scale.set(s, s, THREE.MathUtils.lerp(0.225, 1.32, turn));
     for (const k in part) part[k].position.y = base[k] + (lift[k] || 0) * ex;
-    tr.top.position.y = ex * 0.62; tr.bot.position.y = -ex * 0.5;
+    const slide = 0.2 - 0.2 * Math.cos(t * 1.1); // 삽입 코어가 오르내리며 누설인덕턴스를 바꿈
+    tr.insert.position.y = 0.02 + ex * slide; dabTr.insert.position.y = 0.02 + slide; part.tr.scale.setScalar(0.92 + 0.45 * ex); part.tr.position.z = 0.35 * ex;
     psuFaces.visible = ex < 0.1; psuLight.intensity = 60 * turn; fan.rotation.x = t * 9;
   }
   if (cur === "uam" || Math.abs(pos.x - X.uam) < 60) { // 비행 → 배터리 교환 → 복귀
