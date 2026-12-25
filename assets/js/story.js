@@ -146,8 +146,8 @@ const rsd = group(pv, 8.6, 0, 3); box(rsd, 1.1, 1.5, 0.6, M.white, 0, 1.25, 0); 
 logo(rsd, "clear", 0.98, 0, 1.15, 0.305);
 const led = box(rsd, 0.7, 0.14, 0.05, new THREE.MeshBasicMaterial({ color: 0xffa04a }), 0, 1.6, 0.31);
 
-/* ---------- 코어 삽입형 고주파 변압기 (컨버터 · 전원장치에서 함께 사용): research.html#dab 의 vit-model.png 구조 ---------- */
-const transformer = (parent) => {
+/* ---------- 고주파 변압기: ins = true 면 코어 삽입형(DAB), false 면 일반형(데이터센터 전원장치): research.html#dab 의 vit-model.png 구조 ---------- */
+const transformer = (parent, ins) => {
   const g = group(parent), D = 0.34;
   for (const s of [-1, 1]) { box(g, 0.96, 0.13, D, M.ferrite, 0, s * 0.335, 0); box(g, 0.13, 0.54, D, M.ferrite, s * 0.415, 0, 0); }
   box(g, 0.26, 0.54, D, M.ferrite, 0, 0, 0);
@@ -159,9 +159,9 @@ const transformer = (parent) => {
   };
   const ring = (x, b, f, c, w) => [[-x, -b], [x, -b], [x, c], [w, f], [-w, f], [-x, c]]; // 앞쪽(+z)이 볼록한 윤곽
   winding(ring(0.2, 0.24, 0.24, 0.2, 0.17), ring(0.145, 0.185, 0.185, 0.17, 0.14), M.litz, 12);
-  winding(ring(0.33, 0.35, 0.49, 0.27, 0.21), ring(0.23, 0.26, 0.39, 0.24, 0.16), M.copper, 9);
+  winding(ring(0.33, 0.35, ins ? 0.49 : 0.35, 0.27, 0.21), ring(0.23, 0.26, ins ? 0.39 : 0.26, 0.24, 0.16), M.copper, 9);
   for (const y of [-0.255, 0.255]) for (const x of [-0.24, 0.24]) for (const z of [-0.3, 0.33]) box(g, 0.14, 0.025, 0.2, M.white, x, y, z);
-  return { body: g, insert: box(g, 0.21, 0.54, 0.12, M.insert, 0, 0.02, 0.315) }; // 1차 · 2차 권선 사이에 꽂는 코어
+  return { body: g, insert: ins && box(g, 0.21, 0.54, 0.12, M.insert, 0, 0.02, 0.315) }; // 1차 · 2차 권선 사이에 꽂는 코어
 };
 
 /* ---------- 반도체변압기(SST): DAB 셀을 쌓아 HVDC → MVDC → LVDC 를 이음. 셀 하나가 앞으로 나와 확대됨 ---------- */
@@ -172,7 +172,7 @@ for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
   box(dab, 0.5, 0.35, 0.9, M.black, x, 0.48, z);
   for (let k = 0; k < 5; k++) box(dab, 0.03, 0.55, 0.9, M.steel, x - 0.2 + k * 0.1, 0.93, z);
 }
-const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); const dabTr = transformer(dabT);
+const dabT = group(dab, 0, 1.2, 0); dabT.scale.setScalar(2.1); const dabTr = transformer(dabT, true);
 const dabLight = new THREE.PointLight(0xfff1de, 0, 18, 1.4); dabLight.position.set(-2, 9, 13);
 const sst = group(scene, X.dab); sst.add(dabLight);
 const cells = [], beams = [], im4 = new THREE.Matrix4();
@@ -535,8 +535,7 @@ label(dab, [0, 0.42, 1.2], "코어 삽입형 고주파 변압기", "Insert-core 
 label(dab, [0, -0.45, 1.5], "DAB 셀", "DAB cell", inS("sst", 0.52, 1.01), true);
 label(part.cap, [0, 0.5, 0], "입력 커패시터", "Input capacitor", inS("dc", 0.62, 0.99));
 label(part.fet, [0, 0.62, 0], "1차측 스위치", "Primary switches", inS("dc", 0.62, 0.99));
-label(tr.body, [0, -0.45, 0.5], "코어 삽입형 고주파 변압기", "Insert-core HFT", inS("dc", 0.66, 0.99));
-label(tr.insert, [0, 0.38, 0], "삽입 코어", "Inserted core", inS("dc", 0.72, 0.99));
+label(tr.body, [0, -0.45, 0.5], "고주파 변압기", "High-frequency transformer", inS("dc", 0.66, 0.99));
 label(part.sr, [0, -0.1, 1.0], "동기정류기", "Synchronous rectifier", inS("dc", 0.7, 0.99));
 label(part.ind, [0.1, 0.5, 0], "출력 인덕터", "Output inductor", inS("dc", 0.74, 0.99));
 label(battNew, [0, 0.5, 0], "배터리 교환", "Battery swap", () => cur === "uam" && prog.uam > 0.1 && battNew.visible);
@@ -616,7 +615,7 @@ const frame = () => {
     const s = THREE.MathUtils.lerp(0.72, 1.32, turn); psu.scale.set(s, s, THREE.MathUtils.lerp(0.225, 1.32, turn));
     for (const k in part) part[k].position.y = base[k] + (lift[k] || 0) * ex;
     const slide = 0.2 - 0.2 * Math.cos(t * 1.1); // 삽입 코어가 오르내리며 누설인덕턴스를 바꿈
-    tr.insert.position.y = 0.02 + ex * slide; dabTr.insert.position.y = 0.02 + slide; part.tr.scale.setScalar(0.92 + 0.45 * ex); part.tr.position.z = 0.35 * ex;
+    dabTr.insert.position.y = 0.02 + slide; part.tr.scale.setScalar(0.92 + 0.45 * ex); part.tr.position.z = 0.35 * ex;
     psuFaces.visible = ex < 0.1; psuLight.intensity = 60 * turn; fan.rotation.x = t * 9;
   }
   if (cur === "uam" || Math.abs(pos.x - X.uam) < 60) { // 비행 → 배터리 교환 → 복귀
