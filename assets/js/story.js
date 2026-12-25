@@ -688,7 +688,7 @@ const frame = () => {
     grains.visible = c < 1; grains.position.z = SD * sp; stir(t * conv);
     lid.rotation.x = -1.85 * open; boil(t, Math.max(conv * 0.5, open), open);
   }
-  if (xmas) xmas(t, still);
+  if (xmas) xmas(t, still, sy, dt);
   renderer.render(scene, camera);
 
   for (const l of labels) {

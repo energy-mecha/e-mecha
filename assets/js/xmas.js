@@ -2,7 +2,7 @@
 export default ({ THREE, scene, camera, pv, uam, sst, X, drones, M, mat, add, box, cyl, group, logo, tube, glow, canvasTex, ramp }) => {
   let seed = 41;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const snow = mat(0xf4f7fb, 0.9), red = mat(0xb5121b, 0.6), gold = mat(0xe0b04a, 0.28, 0.9);
+  const snow = mat(0xf4f7fb, 0.9), red = mat(0xb5121b, 0.6), gold = mat(0xe0b04a, 0.28, 0.9), green = mat(0x1c6b3c, 0.6);
   const many = (parent, geo, m, list) => { // [x, y, z, 크기]
     const o = new THREE.InstancedMesh(geo, m, list.length), e = new THREE.Object3D();
     list.forEach(([x, y, z, s], i) => { e.position.set(x, y, z); e.scale.setScalar(s); e.updateMatrix(); o.setMatrixAt(i, e.matrix); });
@@ -80,23 +80,79 @@ export default ({ THREE, scene, camera, pv, uam, sst, X, drones, M, mat, add, bo
   }
   const lamp = new THREE.PointLight(0xffb870, 0, 9, 1.5); lamp.position.set(-1, 4.5, 5); tree.add(lamp);
 
+  /* 산타 썰매: 스크롤하면 전선을 따라 앞장서 날아감. 앞쪽이 +x */
+  const sleigh = group(scene), skin = mat(0xe8b48f, 0.8), fur = mat(0x7a5236, 0.9), legs = [];
+  {
+    const side = new THREE.Shape(); side.moveTo(-1, 0.3); side.lineTo(0.75, 0.3); side.quadraticCurveTo(1.15, 0.4, 1.1, 0.95); side.quadraticCurveTo(0.85, 0.7, 0.35, 0.72); side.lineTo(-0.35, 0.72); side.quadraticCurveTo(-0.75, 0.85, -0.95, 1.3); side.quadraticCurveTo(-1.35, 0.8, -1, 0.3);
+    add(sleigh, new THREE.ExtrudeGeometry(side, { depth: 0.9, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), red, 0, 0, -0.45);
+    const line = (pts, r, m) => add(sleigh, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 40, r, 8), m);
+    for (const z of [-0.42, 0.42]) {
+      line([[-1.25, 0.04, z], [0, 0.02, z], [1.1, 0.04, z], [1.5, 0.3, z], [1.35, 0.55, z], [1.2, 0.42, z]], 0.035, gold); for (const x of [-0.7, 0, 0.7]) box(sleigh, 0.05, 0.3, 0.05, gold, x, 0.17, z);
+      line([[-0.95, 1.33, z * 1.15], [-0.72, 0.9, z * 1.15], [-0.35, 0.76, z * 1.15], [0.35, 0.76, z * 1.15], [0.85, 0.74, z * 1.15], [1.1, 0.98, z * 1.15]], 0.035, gold);
+      logo(sleigh, "plate", 1.25, -0.1, 0.51, Math.sign(z) * 0.487, 0, z < 0 ? Math.PI : 0);
+      line([[1.15, 0.75, z * 0.4], [2, 0.85, z * 0.9], [3, 1, z * 0.9], [3.6, 1.05, z * 0.5], [4.7, 1.08, z * 0.35]], 0.012, gold); line([[0.42, 1.18, z * 0.6], [1.3, 1, z * 0.6], [2.4, 1.15, z]], 0.012, gold);
+    }
+    const ball = (r, m, x, y, z = 0, sy = 1) => { const o = add(sleigh, new THREE.SphereGeometry(r, 20, 14), m, x, y, z); o.scale.y = sy; return o; };
+    ball(0.36, red, -0.05, 1.05, 0, 1.15); add(sleigh, new THREE.TorusGeometry(0.35, 0.045, 8, 28).rotateX(Math.PI / 2), M.black, -0.05, 0.98, 0);
+    ball(0.21, skin, 0, 1.58); ball(0.2, snow, 0.09, 1.48, 0, 1.1); ball(0.05, skin, 0.21, 1.6); for (const z of [-0.08, 0.08]) ball(0.026, M.black, 0.185, 1.66, z);
+    add(sleigh, new THREE.TorusGeometry(0.19, 0.055, 8, 24).rotateX(Math.PI / 2), snow, -0.02, 1.72, 0); const hat = add(sleigh, new THREE.ConeGeometry(0.19, 0.46, 20), red, -0.09, 1.93, 0); hat.rotation.z = 0.35; ball(0.07, snow, -0.18, 2.15);
+    for (const z of [-0.33, 0.33]) { const a = add(sleigh, new THREE.CapsuleGeometry(0.09, 0.34, 4, 10), red, 0.2, 1.2, z); a.rotation.z = 1.25; ball(0.09, snow, 0.42, 1.18, z * 0.85); }
+    ball(0.42, mat(0x8a6a42, 0.95), -0.68, 1.15, 0, 1.15); box(sleigh, 0.3, 0.3, 0.3, gold, -0.6, 1.62, 0.16).rotation.y = 0.5; box(sleigh, 0.24, 0.24, 0.24, green, -0.82, 1.6, -0.16).rotation.y = 0.2;
+    for (const [x, z, nose] of [[2.6, -0.36], [2.6, 0.36], [4.3, 0, 1]]) { // 순록
+      const g = group(sleigh, x, 0.18, z), part = (geo, m, a, b, c, rz = 0) => { const o = add(g, geo, m, a, b, c); o.rotation.z = rz; return o; };
+      part(new THREE.CapsuleGeometry(0.2, 0.62, 6, 14), fur, 0, 0.8, 0, Math.PI / 2); part(new THREE.CapsuleGeometry(0.1, 0.36, 4, 12), fur, 0.5, 1.08, 0, -0.55); part(new THREE.CapsuleGeometry(0.105, 0.2, 4, 12), fur, 0.74, 1.32, 0, -1.25);
+      part(new THREE.SphereGeometry(nose ? 0.075 : 0.05, 12, 8), nose ? new THREE.MeshBasicMaterial({ color: 0xff3020 }) : M.black, 0.95, 1.27, 0); part(new THREE.SphereGeometry(0.08, 10, 8), snow, -0.52, 0.92, 0);
+      part(new THREE.TorusGeometry(0.21, 0.035, 8, 20).rotateY(Math.PI / 2), red, 0.24, 0.82, 0);
+      for (const s of [-1, 1]) {
+        for (const q of [[[0.66, 1.4, 0.05], [0.56, 1.62, 0.2], [0.62, 1.88, 0.27]], [[0.57, 1.62, 0.2], [0.72, 1.72, 0.22], [0.8, 1.84, 0.2]], [[0.62, 1.52, 0.13], [0.46, 1.64, 0.2], [0.4, 1.78, 0.22]]]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map((e) => new THREE.Vector3(e[0], e[1], e[2] * s))), 8, 0.022, 6), gold, 0, 0, 0);
+        for (const e of [-0.3, 0.32]) { const l = group(g, e, 0.7, s * 0.11); cyl(l, 0.042, 0.62, fur, 0, -0.32, 0, 8); l.userData = { a: (e > 0 ? 0 : Math.PI) + s * 0.35 + x, e }; legs.push(l); }
+      }
+    }
+  }
+  // 전선이 지나는 자리의 z, 그리고 장면별 썰매 자리 [구역, 진행, x, 높이, 앞뒤로 비켜섬]
+  const wz = [[-30, 2], [9, 3.2], [17, 3], [24, 0.4], [38, 1], [48, 4.4], [76, 4.6], [92, 9], [108, 13], [140, 13], [160, 11], [180, 6], [196, 0.6], [220, 2], [240, 3], [256, 0.5], [290, 0]];
+  const wireZ = (x) => { let i = 0; while (i < wz.length - 2 && x > wz[i + 1][0]) i++; const [a, b] = [wz[i], wz[i + 1]]; return a[1] + (b[1] - a[1]) * ramp(x, a[0], b[0]); };
+  const stops = [["hero", 0, 16, 1, 2], ["hero", 1, 11, 1.6, 1.5], ["pv", 0, 3, 4.6, -3], ["pv", 0.45, 6.5, 4.6, -4], ["pv", 1, 12, 3.6, 0],
+    ["sst", 0, 25, 1.2, 5], ["sst", 0.3, 32, 0.6, 5], ["sst", 0.5, 33, 6.2, -3], ["sst", 0.68, 35, 6.4, -3], ["sst", 1, 34, 7.2, 0],
+    ["dc", 0, 62, 1, 2], ["dc", 0.28, 65, 1.4, 0], ["dc", 0.5, 66.5, 0.5, 3], ["dc", 1, 67, 0.5, 3],
+    ["uam", 0, 126, 1, 0], ["uam", 0.45, 128, 1, 0], ["uam", 1, 138, 1, -3], ["motor", 0, 208, 9, 3], ["motor", 0.3, 208, 9, 3], ["motor", 0.42, 208, 11, -3], ["motor", 1, 208, 11, -3],
+    ["ih", 0, 273, 11.5, -3], ["ih", 0.35, 273, 10, -3], ["ih", 0.47, 272, 10, -3], ["ih", 0.58, 272, 10, -3], ["ih", 0.77, 273, 10, -3], ["ih", 1, 274, 8, -5]];
+  const at = new THREE.Vector3(), old = new THREE.Vector3(), nd = new THREE.Vector3(); let yaw = 0, pace = 0, first = true, gallop = 0, back = 0, was = 0;
+  const drive = (t, still, sy, dt) => {
+    for (const s of stops) { const e = (s.e ||= document.getElementById(s[0])); s.y = e._t + s[1] * e._h; }
+    let i = 0; while (i < stops.length - 2 && sy > stops[i + 1].y) i++;
+    const A = stops[i], B = stops[i + 1], f = ramp(sy, A.y, B.y), mix = (k) => A[k] + (B[k] - A[k]) * f, x = mix(2);
+    at.set(x, 0.12 + mix(3), wireZ(x) + mix(4));
+    const narrow = innerWidth <= 820, far = at.distanceTo(camera.position), k = Math.min(1, far / 36) * (narrow ? 0.9 : 0.95);
+    nd.copy(at).project(camera); // 화면 밖으로 나가거나 글자를 가리지 않게 함
+    nd.x = Math.min(narrow ? 0.42 : nd.y < -0.35 ? 0.74 : 0.62, Math.max(narrow ? -0.6 : -0.12, nd.x)); nd.y = Math.min(0.72, Math.max(narrow ? -0.1 : -0.72, nd.y)); at.copy(nd.unproject(camera));
+    if (first) { old.copy(at); was = sy; first = false; }
+    const dx = at.x - old.x, dy = at.y - old.y; old.copy(at);
+    const speed = dt ? Math.abs(dx) / dt : 0; pace += (Math.min(1, speed / 12) - pace) * Math.min(1, dt * 4);
+    if (Math.abs(sy - was) > 1.5) back = sy < was ? Math.PI : 0; was = sy; yaw += (back - yaw) * Math.min(1, dt * 5); // 위로 스크롤하면 돌아섬
+    sleigh.position.copy(at); sleigh.position.y += still ? 0 : 0.12 * Math.sin(t * 1.7) * k; sleigh.scale.setScalar(k);
+    sleigh.rotation.set(0, -yaw + 0.22, 0.04 * Math.sin(t * 1.7 + 1) + Math.max(-0.25, Math.min(0.25, dt ? (dy / dt) * 0.03 : 0)));
+    if (!still) gallop += dt * (3 + 11 * pace); for (const l of legs) l.rotation.z = Math.sin(gallop + l.userData.a) * (0.3 + 0.35 * pace);
+  };
+
   const hero = document.querySelector("#hero .st-txt"), msg = document.createElement("p");
   msg.className = "st-xmas"; msg.innerHTML = Date.now() < Date.parse("2027-01-01T00:00:00+09:00") // 새해부터는 새해 인사만
     ? '<span lang="ko">메리 크리스마스, 새해 복 많이 받으세요</span><span lang="en">Merry Christmas and a Happy New Year</span>'
     : '<span lang="ko">새해 복 많이 받으세요</span><span lang="en">Happy New Year</span>'; hero.prepend(msg);
 
   const dir = new THREE.Vector3();
-  return (t, still) => {
+  return (t, still, sy, dt) => {
+    drive(t, still, sy, dt);
     camera.getWorldDirection(dir); flakes.uniforms.c.value.copy(camera.position).addScaledVector(dir, 16).setY(12);
     flakes.uniforms.t.value = t; flakes.uniforms.h.value = innerHeight * Math.min(devicePixelRatio, 1.75);
     const s = 1 - ramp(camera.position.x, 10.2, 17); // SST 장면에서는 글자 뒤에 비치지 않게 사라짐
-    tree.visible = feed.visible = s > 0.01; if (!tree.visible) return;
+    tree.visible = feed.visible = s > 0.12; if (!tree.visible) return;
     tree.scale.setScalar(s);
     const lit = still && t < 3.5 ? 1 : ramp(t, 0.4, 3.5); // 아래에서 위로 켜짐
     for (let i = 0; i < nB; i++) {
       const v = (i / nB < lit * 1.01 ? 1 : 0) * (0.68 + 0.32 * Math.sin(t * 2.2 + i * 1.7));
       bulbs.setColorAt(i, C.copy(dim).lerp(hues[i % 5], v)); C.copy(hues[i % 5]).multiplyScalar(v * 0.7); bg.attributes.color.setXYZ(i, C.r, C.g, C.b);
     }
-    bulbs.instanceColor.needsUpdate = true; bg.attributes.color.needsUpdate = true; lamp.intensity = 26 * lit; halo.material.opacity = lit * (0.55 + 0.12 * Math.sin(t * 2)); top.rotation.y = 0.35 * Math.sin(t * 0.5) - 0.35;
+    bulbs.instanceColor.needsUpdate = true; bg.attributes.color.needsUpdate = true; lamp.intensity = 26 * lit * s * s; halo.material.opacity = lit * (0.55 + 0.12 * Math.sin(t * 2)); top.rotation.y = 0.35 * Math.sin(t * 0.5) - 0.35;
   };
 };
