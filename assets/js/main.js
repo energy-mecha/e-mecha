@@ -64,7 +64,7 @@ function mergeEdu(list) {
     <a class="sr-only" href="#main">${bi("본문 바로가기", "Skip to content")}</a>
     <header class="site-header"><div class="container">
       <a class="brand" href="index.html">
-        <img src="assets/img/emblem.png" alt="Sunchon National University emblem">
+        <img src="assets/img/emecha-shield.webp" alt="eMecha Lab.">
         <span><span class="brand-title">${esc(L.name)}</span><br><span class="brand-sub">${bi(`${esc(L.nameKo)} · ${esc(L.universityKo)} ${esc(L.deptKo)}`, `${esc(L.dept)}, ${esc(L.university)}`)}</span></span>
       </a>
       <div class="header-tools">
@@ -147,7 +147,7 @@ function mergeEdu(list) {
   footer.innerHTML = `<div class="container">
     <div class="footer-grid">
       <div>
-        <div class="footer-brand"><img src="assets/img/emblem.png" alt=""><b>${esc(L.name)}</b></div>
+        <div class="footer-brand"><img src="assets/img/emecha-shield.webp" alt=""><b>${esc(L.name)}</b></div>
         <p>${bi(`${esc(L.nameKo)}<br>${esc(L.universityKo)} ${esc(L.deptKo)} · 스마트에너지연구소`, `${esc(L.dept)}<br>${esc(L.university)} · Smart Energy Research Institute`)}</p>
       </div>
       <div>
@@ -315,7 +315,7 @@ function mergeEdu(list) {
       ? `<div class="grid c4 people-grid">${list.map((m) => `<div class="card person">
           ${m.photo
             ? `<div class="avatar"><img src="${esc(m.photo)}" alt="${esc(plain(m.name))}" loading="lazy"></div>`
-            : `<div class="avatar no-photo" role="img" aria-label="${esc(L.name)}"><img src="assets/img/emblem.png" alt=""><b>${esc(L.name)}</b></div>`}
+            : `<div class="avatar no-photo" role="img" aria-label="${esc(L.name)}"><img src="assets/img/emecha-shield.webp" alt=""><b>${esc(L.name)}</b></div>`}
           ${nameHTML(m.name)}
           <div class="pos">${T(m.pos)}</div>
           ${BADGE[m.badge] ? `<div class="member-badge-row"><span class="member-badge ${m.badge}">${BADGE[m.badge]}</span></div>` : ""}
