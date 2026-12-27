@@ -548,6 +548,7 @@ main ol li.pub .pub-title a, main ol li.pub a.badge { border-bottom: 0; text-dec
 .gal-media::after { backdrop-filter: blur(2px); }
 .gal-card:hover .gal-media::after, .gal-card:focus-visible .gal-media::after { opacity: 1; }
 .gal-media::before, .gal-m-media::before { content: ""; position: absolute; z-index: 1; top: 12px; left: 12px; width: 48px; aspect-ratio: 317/360; background: url(../img/emecha-shield.webp) center/contain no-repeat; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); pointer-events: none; } /* 사진 왼쪽 위 연구실 로고 */
+[data-y="2025"] .gal-media::before, [data-y="2025"] .gal-m-media::before { background-image: url(../img/emecha-shield-green.webp); } /* 2025년 사진은 초록 로고 */
 .gal-m-media::before { top: 20px; left: 20px; width: clamp(54px, 7vw, 84px); }
 .gal-badge { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(10,10,9,.6); color: #fff; font: 700 12px var(--font-head); padding: 5px 11px; border-radius: 999px; }
 .gal-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(10,10,9,.5); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
