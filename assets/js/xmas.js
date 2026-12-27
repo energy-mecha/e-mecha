@@ -70,8 +70,7 @@ export default ({ THREE, scene, camera, pv, uam, sst, X, drones, M, mat, add, bo
   const hues = [0xffc46b, 0xff4a3d, 0x57e08a, 0x5ab8ff, 0xffe3a8].map((c) => new THREE.Color(c)), dim = new THREE.Color(0x3a3026);
   many(tree, new THREE.SphereGeometry(1, 18, 12), red, Array.from({ length: 26 }, (_, i) => [...on(1.3 + i * 0.27, i * 2.1 + 0.6, 0.02), 0.17])).castShadow = true;
   many(tree, new THREE.SphereGeometry(1, 18, 12), gold, Array.from({ length: 26 }, (_, i) => [...on(1.4 + i * 0.27, i * 2.1 + 2.4, 0.02), 0.15])).castShadow = true;
-  const top = group(tree, 0, H + 0.45, 0); logo(top, "mark", 1.9, 0, 0, 0.05); logo(top, "mark", 1.9, 0, 0, -0.05, 0, Math.PI);
-  add(top, new THREE.TorusGeometry(0.74, 0.06, 10, 48), gold);
+  const top = group(tree, 0, H + 0.45, 0); logo(top, "mark", 2.3, 0, 0, 0.05); logo(top, "mark", 2.3, 0, 0, -0.05, 0, Math.PI);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffd9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(4.6); halo.position.z = -0.2; top.add(halo);
   const mound = add(tree, new THREE.SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), snow, 0, -0.05, 0); mound.scale.set(4.2, 0.4, 4.2);
   for (const [x, z, w, h, m, n, a] of [[-2.2, 2.4, 1, 0.8, red, gold, 0.3], [-0.9, 3.1, 0.7, 0.6, M.white, red, -0.2], [1.7, 2.7, 0.9, 1.0, gold, red, 0.5], [2.8, 1.7, 0.7, 0.6, red, M.white, -0.4]]) {

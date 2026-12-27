@@ -57,23 +57,24 @@ const canvasTex = (w, h, draw) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
-// 연구실 로고(eMecha Lab.): plate = 흰 명판, clear = 바탕 없음(밝은 면용), full = 학과명까지, mark = 둥근 바탕의 아이콘
+// 연구실 방패 로고: plate = 흰 명판, clear = 바탕 없음(밝은 면용), full = 학과명까지, mark = 방패만
 const logoTex = {}, logoImg = new Image(), LA = 262 / 1300;
-for (const [k, w, h] of [["plate", 1300, 262], ["clear", 1300, 262], ["full", 1300, 290], ["mark", 256, 256]]) logoTex[k] = canvasTex(w, h, () => {});
-logoImg.onload = () => {
+for (const [k, w, h] of [["plate", 1300, 262], ["clear", 1300, 262], ["full", 1300, 290], ["mark", 360, 360]]) logoTex[k] = canvasTex(w, h, () => {});
+logoImg.onload = async () => {
+  await document.fonts.load("800 150px Archivo", "eMecha Lab.").catch(() => {});
   for (const k in logoTex) {
-    const c = logoTex[k].image, g = c.getContext("2d"), put = (...a) => { g.drawImage(logoImg, ...a); g.globalCompositeOperation = "multiply"; g.drawImage(logoImg, ...a); g.drawImage(logoImg, ...a); g.globalCompositeOperation = "source-over"; }; // 조명에 바래지 않게 겹쳐 그려 진하게
-    g.fillStyle = "#f8f6f0";
-    if (k === "mark") { g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill(); put(8, 8, 416, 255, 24, 56, 208, 128); }
-    else if (k === "full") put(10, 8);
+    const c = logoTex[k].image, g = c.getContext("2d"), shield = (x, y, h) => g.drawImage(logoImg, x, y, (h * logoImg.width) / logoImg.height, h);
+    if (k === "mark") shield(21, 0, 360);
     else {
-      if (k === "plate") { g.beginPath(); g.roundRect(2, 2, c.width - 4, c.height - 4, 36); g.fill(); }
-      put(8, 8, 416, 255, 28, 22, 354, 217); put(440, 82, 830, 124, 410, 66, 866, 130); // 작은 명판은 학과명을 빼고 크게
+      if (k === "plate") { g.fillStyle = "#f8f6f0"; g.beginPath(); g.roundRect(2, 2, c.width - 4, c.height - 4, 36); g.fill(); }
+      shield(36, 10, c.height - 20); g.fillStyle = "#16265c"; g.textBaseline = "middle"; g.font = "800 165px Archivo, sans-serif";
+      g.fillText("eMecha Lab.", 310, k === "full" ? 112 : 138, 950);
+      if (k === "full") { g.font = "700 50px Archivo, sans-serif"; g.fillText("DEPT. ELECTRICAL ENGINEERING, SCNU", 312, 232, 940); }
     }
     logoTex[k].needsUpdate = true;
   }
 };
-logoImg.src = "assets/img/emecha-logo.png";
+logoImg.src = "assets/img/emecha-shield.webp";
 const logoMat = Object.fromEntries(Object.keys(logoTex).map((k) => [k, mat(0xffffff, 0.5, 0, { map: logoTex[k], transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 })]));
 const LS = 0.75; // 로고 전체 크기 배율
 const logo = (p, k, w, x, y, z, rx = 0, ry = 0) => { w *= LS; const o = add(p, new THREE.PlaneGeometry(w, k === "mark" ? w : w * LA), logoMat[k], x, y, z); o.rotation.set(rx, ry, 0); o.castShadow = false; return o; };
