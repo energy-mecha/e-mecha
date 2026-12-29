@@ -324,6 +324,7 @@ window.LAB = {
 
   /* ---------------- 수상 ---------------- */
   awardsPI: [
+    { y: "2026", t: { ko: "대한전기학회 광주·전남지회 2026 추계학술대회 논문상 최우수상 (2D FEM Analysis of Electric Machines from Hand-Drawn Sketches (SketchMax))", en: "Best Paper Award, KIEE Gwangju-Jeonnam Branch 2026 Autumn Conference (2D FEM Analysis of Electric Machines from Hand-Drawn Sketches (SketchMax))" } },
     { y: "2026", t: { ko: "한국전자통신학회 2026 가을철종합학술대회 우수논문상 (경부하 손실 저감을 위한 Full Bridge 컨버터 제어 기법)", en: "Outstanding Paper Award, KIECS 2026 Fall Conference (Control Method of a Full-Bridge Converter for Light-Load Loss Reduction)" } },
     { y: "2026", t: { ko: "대한전기학회 전기기기 및 에너지변환시스템부문회 2026 추계학술대회 우수논문상 (SiC MOSFET의 동작 특성을 고려한 DAB 컨버터의 데드타임 설계)", en: "Outstanding Paper Award, KIEE Electrical Machinery and Energy Conversion Systems Society 2026 Autumn Conference (Dead-Time Design of a DAB Converter Considering SiC MOSFET Operating Characteristics)" } },
     { y: "2026", t: { ko: "한국전자통신학회 2026 봄철종합학술대회 우수논문상 (저일사량 조건에서 태양광 모듈 직·병렬 조합에 따른 P2H 시스템의 지역별 발전량 비교)", en: "Outstanding Paper Award, KIECS 2026 Spring Conference (Regional Generation Comparison of P2H Systems by Series-Parallel PV Module Combination under Low Irradiance)" } },
